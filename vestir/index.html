@@ -26,12 +26,13 @@ img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 #bear{position:absolute;left:230px;top:230px;width:430px;height:430px;transition:transform .35s ease}
 #bear>img{position:absolute}
 #bear.happy{transform:scale(1.04)}
-#places{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;gap:20px;z-index:2}
-.place{position:relative;width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(63,74,102,.10);display:grid;place-items:center;opacity:.8;transition:transform .35s ease,opacity .35s ease;touch-action:none}
-.place img{width:62px;height:62px}
-.place.cur{opacity:1;box-shadow:0 0 0 5px #5E8C86}
-.place .hold{position:absolute;inset:-6px;border-radius:50%;opacity:0;background:conic-gradient(#5E8C86 calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 50px,#000 51px);mask:radial-gradient(circle,transparent 50px,#000 51px)}
-.place.on{transform:scale(1.08);opacity:1}
+/* botón de lugar: arriba a la izquierda, chico y casi transparente como el engranaje (Marcos: que no llame la atención).
+   Muestra el lugar que sigue; hay que dejar el dedo 0,7 s (se llena un anillo), así un toque o la palma no lo cambian. */
+#places{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:2}
+.place{position:relative;width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.55);display:grid;place-items:center;opacity:.45;transition:opacity .3s;touch-action:none}
+.place img{width:44px;height:44px}
+.place .hold{position:absolute;inset:-5px;border-radius:50%;opacity:0;background:conic-gradient(#5E8C86 calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 33px,#000 34px);mask:radial-gradient(circle,transparent 33px,#000 34px)}
+.place.on{opacity:1}
 #tray{position:absolute;right:34px;top:96px;display:flex;flex-direction:column;gap:22px}
 /* pantalla muy ancha (teléfono horizontal): bandeja de 2x2 con cosas más grandes */
 #stage.ancho #tray{display:grid;grid-template-columns:170px 170px;top:50%;transform:translateY(-50%)}
@@ -84,9 +85,9 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
 <div id="stage">
  <div id="scene"></div>
  <div id="bear"><img src="../img/osito.svg" alt="" style="left:0;top:0;width:430px;height:430px"></div>
- <div id="places"></div>
  <div id="tray"></div>
 </div>
+<div id="places"></div>
 <div id="rest"><div><img src="../img/sol.svg" alt="" width="200" height="200" style="display:block;margin:0 auto"><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
 <div id="start"><button id="go" aria-label="Empezar"></button></div>
 <div id="menu"><div class="in">
@@ -169,8 +170,9 @@ function fit(){
  Object.assign($('bear').style,{left:bl+'px',top:bt+'px'});
  placeDeco();
 }
+// lo de arriba (sol, nube, copo) se corre para no quedar debajo del botón de lugar (arriba a la izquierda)
 function placeDeco(){$('scene').querySelectorAll('.deco').forEach(d=>{const x=+d.dataset.x,y=+d.dataset.y;
- d.style.left=Math.max(10,x+LY.ox)+'px';d.style.top=(y>300?y+LY.gy:y)+'px'})}
+ d.style.left=Math.max(y>300?10:92/K,x+LY.ox)+'px';d.style.top=(y>300?y+LY.gy:y)+'px'})}
 addEventListener('resize',fit);fit();
 
 // ---- audio ----
@@ -252,14 +254,15 @@ function setScene(k,first){
  $('bear').querySelectorAll('img[data-k]').forEach(i=>i.animate([{opacity:1},{opacity:0}],{duration:450,fill:'forwards'}));
  setTimeout(build,600);
 }
-// botones de lugar: arriba al centro, lejos de donde juega con las manos.
+// botón de lugar: arriba a la izquierda, muestra el lugar que sigue.
 // Hay que dejar el dedo apoyado un ratito (0,7 s, se ve un anillo que se llena), así la palma no lo cambia sin querer.
 function renderPlaces(){
- $('places').innerHTML=activeScenes().map(k=>`<div class="place${k===sceneKey?' cur':''}" data-p="${k}"><div class="hold"></div><img src="${IMG(SCENES[k].icon)}" alt=""></div>`).join('');
+ const a=activeScenes();
+ $('places').innerHTML=a.length<2?'':`<div class="place" data-p="${nextKey()}" aria-label="Cambiar de lugar (mantener apretado)"><div class="hold"></div><img src="${IMG(SCENES[nextKey()].icon)}" alt=""></div>`;
 }
 let placeHold=null;
 $('places').addEventListener('pointerdown',e=>{
- const b=e.target.closest('.place');if(!b||paused||dragging||placeHold||b.classList.contains('cur'))return;
+ const b=e.target.closest('.place');if(!b||paused||dragging||placeHold)return;
  e.preventDefault();const h=b.querySelector('.hold'),t0=performance.now();b.classList.add('on');
  const tick=()=>{const p=(performance.now()-t0)/700;h.style.setProperty('--p',Math.min(p,1));h.style.opacity=1;
   if(p>=1){endHold();clearTimeout(doneT);doneT=null;idleT=performance.now();plop();setScene(b.dataset.p)}else placeHold.raf=requestAnimationFrame(tick)};
