@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Burbujas</title>
+<meta name="claude:search" content="Juego tranquilo para niños pequeños: burbujas de colores suben despacio sobre un fondo celeste y se revientan con un toque suave. Opcionalmente una voz dice el color y las burbujas llevan un animalito adentro. Tiene un menú escondido para padres.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#E6F4FB">
+<style>
+:root{--bg:#E6F4FB;--ink:#3F4A66;--acc:#5E8C86}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:600 18px/1.4 "Nunito",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+#stage{position:fixed;inset:0}
+.b{position:absolute;left:0;top:0;border-radius:50%;display:grid;place-items:center;will-change:transform;background:var(--c);opacity:.88;box-shadow:inset 0 0 0 4px rgba(255,255,255,.45)}
+.b::before{content:"";position:absolute;left:18%;top:14%;width:28%;height:20%;border-radius:50%;background:#fff;opacity:.35;transform:rotate(-30deg)}
+.b svg{width:62%;height:62%;pointer-events:none}
+.b.pop{transition:transform .3s ease-out,opacity .3s ease-out;opacity:0}
+.d{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--c);opacity:.8;transition:transform .6s ease-out,opacity .6s ease-out;pointer-events:none}
+#start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:var(--bg)}
+#go{position:relative;width:min(48vmin,300px);aspect-ratio:1;border:0;border-radius:50%;cursor:pointer;background:#7FB7D9;opacity:.9;box-shadow:inset 0 0 0 5px rgba(255,255,255,.45);animation:breathe 3.5s ease-in-out infinite}
+#go::before{content:"";position:absolute;left:18%;top:14%;width:28%;height:20%;border-radius:50%;background:#fff;opacity:.35;transform:rotate(-30deg)}
+@keyframes breathe{50%{transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){#go{animation:none}}
+#gear{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;width:64px;height:64px;z-index:4;display:grid;place-items:center;opacity:.35;touch-action:none}
+#gear svg{width:30px;height:30px}
+#ring{position:absolute;inset:4px;border-radius:50%;opacity:0;background:conic-gradient(rgba(63,74,102,.45) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 24px,#000 25px);mask:radial-gradient(circle,transparent 24px,#000 25px)}
+#rest{position:fixed;inset:0;z-index:3;display:none;place-items:center;background:#F3ECF7;color:#4A3D5C;text-align:center}
+#rest.on{display:grid}
+#rest h2{font:800 clamp(34px,6vmin,56px) "Baloo 2",system-ui,sans-serif;margin:20px 0 0}
+#menu{position:fixed;inset:0;z-index:6;display:none;background:#F7F5F0;color:#2E3438;overflow:auto;touch-action:pan-y;user-select:auto;-webkit-user-select:auto}
+#menu.on{display:block}
+#menu .in{max-width:680px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 20px 40px}
+h1{font:800 34px/1.1 "Baloo 2",system-ui,sans-serif;margin:0 0 6px}
+h2.s{font:700 22px "Baloo 2",system-ui,sans-serif;margin:28px 0 6px}
+p.note{margin:4px 0 0;font-size:15px;opacity:.75}
+label.t{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;background:#fff;border-radius:14px;margin:8px 0;font-size:18px}
+label.t input{width:28px;height:28px;accent-color:var(--acc)}
+select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius:10px;border:1px solid #d9d4c8;padding:0 10px;background:#fff;color:inherit}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0}
+.row b{flex:1 1 130px;display:flex;align-items:center;gap:10px}
+.dot{width:26px;height:26px;border-radius:50%;background:var(--c)}
+.st{font-size:14px;padding:2px 10px;border-radius:20px;background:#eee9df}
+.st.ok{background:#dcebe8;color:var(--acc)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #d9d4c8;background:#fff;color:inherit;font:700 16px "Nunito",system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center}
+.btn.rec{border-color:#E7766A;color:#b8564c}
+.btn.main{background:var(--acc);color:#fff;border:0;font-size:18px;padding:0 24px}
+.btn input{display:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Juegos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<div id="stage"></div>
+<div id="rest"><div><svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="#F6D27A"/><g stroke="#F6D27A" stroke-width="10" stroke-linecap="round"><line x1="178" y1="100" x2="194" y2="100"/><line x1="155" y1="155" x2="166" y2="166"/><line x1="100" y1="178" x2="100" y2="194"/><line x1="45" y1="155" x2="34" y2="166"/><line x1="22" y1="100" x2="6" y2="100"/><line x1="45" y1="45" x2="34" y2="34"/><line x1="100" y1="22" x2="100" y2="6"/><line x1="155" y1="45" x2="166" y2="34"/></g><circle cx="80" cy="92" r="5" fill="#4A3D5C"/><circle cx="120" cy="92" r="5" fill="#4A3D5C"/><path d="M82 116q18 14 36 0" stroke="#4A3D5C" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="78" cy="70" rx="16" ry="10" fill="#fff" opacity=".35"/></svg><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
+<div id="start"><button id="go" aria-label="Empezar"></button></div>
+<div id="gear" aria-label="Ajustes (mantener apretado)"><div id="ring"></div><svg viewBox="0 0 24 24" fill="none" stroke="#3F4A66" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></div>
+<div id="menu"><div class="in">
+ <h1>Ajustes para papá y mamá</h1>
+ <p class="note">Para abrir: mantener apretado el engranaje de arriba a la derecha 3 segundos.</p>
+ <h2 class="s">Juego</h2>
+ <label class="t">Decir el color al reventar <input type="checkbox" id="optVoice"></label>
+ <label class="t">Animalito dentro de la burbuja <input type="checkbox" id="optAnimal"></label>
+ <label class="t">Sonido "plop" <input type="checkbox" id="optPlop"></label>
+ <label class="t">Descanso después de <select id="optRest"><option value="0">Nunca</option><option value="3">3 minutos</option><option value="5">5 minutos</option><option value="10">10 minutos</option></select></label>
+ <h2 class="s">Voces de la familia</h2>
+ <p class="note">Graben cada palabra con su voz. Lo que falte lo dice la voz del dispositivo. Si "Grabar" no funciona en este dispositivo, graben con la app de notas de voz y usen "Elegir audio".</p>
+ <div id="voices"></div>
+ <p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><button class="btn main" id="back">Volver al juego</button><a class="btn" href="../" style="text-decoration:none">Elegir otro juego</a></p>
+</div></div>
+<script>
+{
+const COLORS=[
+ {k:'rojo',c:'#E7766A'},{k:'azul',c:'#7FB7D9'},{k:'amarillo',c:'#F6D27A'},{k:'verde',c:'#9CCB86'}];
+// animalitos: caras planas en SVG (paleta común, sin contorno negro)
+const E='#3F4A66';
+const eyes=(y=52,dx=12)=>`<circle cx="${50-dx}" cy="${y}" r="4.5" fill="${E}"/><circle cx="${50+dx}" cy="${y}" r="4.5" fill="${E}"/>`;
+const shine='<ellipse cx="38" cy="36" rx="9" ry="5" fill="#fff" opacity=".35"/>';
+const face=(head,inner)=>`<svg viewBox="0 0 100 100">${head}${inner}${shine}</svg>`;
+const ANIMALS={
+ perro:face(`<ellipse cx="24" cy="50" rx="11" ry="22" fill="#7A5233"/><ellipse cx="76" cy="50" rx="11" ry="22" fill="#7A5233"/><circle cx="50" cy="55" r="30" fill="#F2A65A"/>`,eyes()+`<ellipse cx="50" cy="66" rx="7" ry="5" fill="${E}"/>`),
+ gato:face(`<path d="M24 40 L28 14 L46 32Z M76 40 L72 14 L54 32Z" fill="#B9A3E3"/><circle cx="50" cy="55" r="30" fill="#B9A3E3"/>`,eyes()+`<path d="M46 63h8l-4 5z" fill="#E58FA6"/>`),
+ conejo:face(`<ellipse cx="38" cy="22" rx="8" ry="20" fill="#fff"/><ellipse cx="62" cy="22" rx="8" ry="20" fill="#fff"/><ellipse cx="38" cy="22" rx="4" ry="14" fill="#E58FA6"/><ellipse cx="62" cy="22" rx="4" ry="14" fill="#E58FA6"/><circle cx="50" cy="60" r="28" fill="#fff"/>`,eyes(58)+`<circle cx="50" cy="70" r="4" fill="#E58FA6"/>`),
+ oso:face(`<circle cx="27" cy="32" r="11" fill="#7A5233"/><circle cx="73" cy="32" r="11" fill="#7A5233"/><circle cx="50" cy="55" r="30" fill="#7A5233"/><ellipse cx="50" cy="66" rx="13" ry="10" fill="#F2A65A"/>`,eyes(50)+`<ellipse cx="50" cy="63" rx="5" ry="4" fill="${E}"/>`),
+ pollito:face(`<circle cx="50" cy="55" r="30" fill="#F6D27A"/><path d="M46 26q4-10 8 0" fill="#F6D27A"/>`,eyes(50)+`<path d="M42 60h16l-8 9z" fill="#F2A65A"/>`),
+ pez:face(`<path d="M78 50 L96 34 L96 66Z" fill="#F2A65A"/><ellipse cx="50" cy="50" rx="34" ry="24" fill="#F2A65A"/>`,`<circle cx="34" cy="46" r="5" fill="${E}"/>`),
+ rana:face(`<circle cx="32" cy="34" r="12" fill="#86B872"/><circle cx="68" cy="34" r="12" fill="#86B872"/><ellipse cx="50" cy="58" rx="34" ry="26" fill="#86B872"/>`,`<circle cx="32" cy="34" r="5" fill="${E}"/><circle cx="68" cy="34" r="5" fill="${E}"/><path d="M34 64q16 12 32 0" stroke="${E}" stroke-width="4" fill="none" stroke-linecap="round"/>`),
+ leon:face(`<circle cx="50" cy="52" r="40" fill="#F2A65A"/><circle cx="50" cy="55" r="27" fill="#F6D27A"/>`,eyes()+`<ellipse cx="50" cy="65" rx="6" ry="4" fill="#7A5233"/>`),
+ tortuga:face(`<ellipse cx="50" cy="60" rx="34" ry="22" fill="#86B872"/><circle cx="50" cy="30" r="14" fill="#9CCB86"/>`,`<circle cx="45" cy="28" r="3.5" fill="${E}"/><circle cx="55" cy="28" r="3.5" fill="${E}"/><path d="M34 60h32M50 44v32" stroke="#9CCB86" stroke-width="4"/>`),
+ elefante:face(`<ellipse cx="22" cy="50" rx="16" ry="20" fill="#B9A3E3"/><ellipse cx="78" cy="50" rx="16" ry="20" fill="#B9A3E3"/><circle cx="50" cy="48" r="26" fill="#C9B9EA"/><path d="M44 60 q0 26 10 26 q4 0 4-6 q-6 0-6-20z" fill="#C9B9EA"/>`,eyes(44,11))
+};
+const ANIMAL_KEYS=Object.keys(ANIMALS);
+const MAX=4,RISE=13;
+const $=i=>document.getElementById(i);
+const stage=$('stage');
+let opt={voice:true,animal:false,plop:true,rest:5};
+try{Object.assign(opt,JSON.parse(localStorage.getItem('burbujas.opt')||'{}'))}catch(e){}
+const saveOpt=()=>{try{localStorage.setItem('burbujas.opt',JSON.stringify(opt))}catch(e){}};
+
+// ---- audio ----
+let ac;
+function plop(){
+ if(!opt.plop||!ac)return;
+ const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+ o.type='sine';o.frequency.setValueAtTime(520+Math.random()*160,t);o.frequency.exponentialRampToValueAtTime(180,t+.14);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.2);
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22);
+}
+let esVoice=null;
+function pickVoice(){const v=speechSynthesis.getVoices();
+ esVoice=v.find(x=>/es[-_]AR/i.test(x.lang))||v.find(x=>/es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const recs={};
+let speaking=false;
+function speak(word,force){
+ if((!opt.voice&&!force)||speaking)return;
+ speaking=true;const done=()=>speaking=false;
+ if(recs[word]){const a=new Audio(recs[word]);a.onended=a.onerror=done;a.play().catch(done);return}
+ if(!('speechSynthesis' in window))return done();
+ const txt=WORDS.find(w=>w.k===word)?.say||word;
+ const u=new SpeechSynthesisUtterance(txt);u.lang=esVoice?.lang||'es-AR';if(esVoice)u.voice=esVoice;
+ u.rate=.85;u.pitch=1.1;u.volume=.9;u.onend=u.onerror=done;
+ speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(done,2500);
+}
+const WORDS=[...COLORS.map(c=>({k:c.k,say:c.k,c:c.c})),{k:'descanso',say:'¡Muy bien! ¿Descansamos?',c:'#F6D27A'}];
+
+// ---- voces de la familia (IndexedDB) ----
+let db;
+function openDB(){return new Promise(r=>{try{const q=indexedDB.open('burbujas',1);q.onupgradeneeded=()=>q.result.createObjectStore('rec');q.onsuccess=()=>r(db=q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+const store=m=>db.transaction('rec',m).objectStore('rec');
+async function loadRecs(){await openDB();if(!db)return;for(const w of WORDS){await new Promise(r=>{try{const q=store('readonly').get(w.k);q.onsuccess=()=>{if(q.result)recs[w.k]=URL.createObjectURL(q.result);r()};q.onerror=r}catch(e){r()}})}renderVoices()}
+function setRec(k,blob){if(recs[k])URL.revokeObjectURL(recs[k]);delete recs[k];if(blob)recs[k]=URL.createObjectURL(blob);
+ if(db){try{blob?store('readwrite').put(blob,k):store('readwrite').delete(k)}catch(e){}}renderVoices()}
+let recState=null;// {k,mr,chunks}
+function renderVoices(){
+ $('voices').innerHTML=WORDS.map(w=>`<div class="row" style="--c:${w.c}"><b><span class="dot"></span>${w.say}</b>
+ <span class="st ${recs[w.k]?'ok':''}">${recs[w.k]?'Grabado':'Falta'}</span>
+ <button class="btn rec" data-r="${w.k}">${recState?.k===w.k?'Detener':'Grabar'}</button>
+ <button class="btn" data-t="${w.k}">Escuchar</button>
+ <label class="btn">Elegir audio<input type="file" accept="audio/*" data-f="${w.k}"></label>
+ ${recs[w.k]?`<button class="btn" data-x="${w.k}">Borrar</button>`:''}</div>`).join('');
+}
+async function toggleRec(k){
+ if(recState){const s=recState;recState=null;s.mr.stop();return}
+ try{
+  const st=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mr=new MediaRecorder(st),chunks=[];
+  mr.ondataavailable=e=>chunks.push(e.data);
+  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());setRec(k,new Blob(chunks,{type:mr.mimeType||'audio/mp4'}))};
+  recState={k,mr};mr.start();renderVoices();
+ }catch(e){$('recmsg')||$('voices').insertAdjacentHTML('beforebegin','<p class="note" id="recmsg">Este dispositivo no deja grabar desde acá. Usen "Elegir audio" con una grabación de notas de voz.</p>')}
+}
+$('voices').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.r)toggleRec(b.dataset.r);
+ if(b.dataset.t){unlock();speaking=false;speak(b.dataset.t,true)}
+ if(b.dataset.x)setRec(b.dataset.x,null)});
+$('voices').addEventListener('change',e=>{const f=e.target.files?.[0];if(f&&e.target.dataset.f)setRec(e.target.dataset.f,f)});
+
+// ---- burbujas ----
+const bubbles=[];let W,H,S;
+function size(){W=innerWidth;H=innerHeight;S=Math.round(Math.min(Math.max(Math.min(W,H)*.27,120),220))}
+size();addEventListener('resize',size);
+let lastCol=-1,lastAni='';
+function spawn(){
+ let ci;do{ci=Math.floor(Math.random()*COLORS.length)}while(ci===lastCol);lastCol=ci;
+ const col=COLORS[ci],el=document.createElement('div');
+ el.className='b';el.style.cssText=`width:${S}px;height:${S}px;--c:${col.c}`;
+ if(opt.animal){let a;do{a=ANIMAL_KEYS[Math.floor(Math.random()*ANIMAL_KEYS.length)]}while(a===lastAni);lastAni=a;el.innerHTML=ANIMALS[a]}
+ let x,tries=0;do{x=Math.random()*(W-S)}while(tries++<12&&bubbles.some(b=>b.y>H-S*1.6&&Math.abs(b.x-x)<S*1.05));
+ const b={el,col,x,y:H+10,ph:Math.random()*6.28,sp:(H+S)/(RISE*(0.9+Math.random()*.25)),alive:true};
+ el.addEventListener('pointerdown',ev=>{ev.preventDefault();pop(b)});
+ stage.appendChild(el);bubbles.push(b);
+}
+function pop(b){
+ if(!b.alive)return;b.alive=false;plop();speak(b.col.k);
+ const sx=b.x+Math.sin(b.ph)*14,cx=sx+S/2,cy=b.y+S/2;
+ b.el.classList.add('pop');b.el.style.transform=`translate(${sx}px,${b.y}px) scale(1.08)`;
+ setTimeout(()=>b.el.remove(),340);
+ for(let i=0;i<7;i++){const d=document.createElement('div');d.className='d';d.style.setProperty('--c',b.col.c);
+  d.style.transform=`translate(${cx-7}px,${cy-7}px)`;stage.appendChild(d);
+  const a=i/7*6.28+Math.random()*.4,r=S*.55+Math.random()*S*.2;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform=`translate(${cx-7+Math.cos(a)*r}px,${cy-7+Math.sin(a)*r}px) scale(.4)`;d.style.opacity=0}));
+  setTimeout(()=>d.remove(),650)}
+ bubbles.splice(bubbles.indexOf(b),1);
+}
+let last=0,nextSpawn=0,running=false,paused=false,played=0;
+function frame(t){
+ if(!running)return;
+ const dt=Math.min((t-(last||t))/1000,.05);last=t;
+ if(!paused){
+  played+=dt;
+  if(opt.rest>0&&played>opt.rest*60){rest();}
+  else if(t>nextSpawn&&bubbles.length<MAX){spawn();nextSpawn=t+1400+Math.random()*1400}
+  for(const b of [...bubbles]){
+   b.y-=b.sp*dt;b.ph+=dt*.9;
+   b.el.style.transform=`translate(${b.x+Math.sin(b.ph)*14}px,${b.y}px)`;
+   if(b.y<-S-10){b.el.remove();bubbles.splice(bubbles.indexOf(b),1)}
+  }
+ }
+ requestAnimationFrame(frame);
+}
+function rest(){paused=true;for(const b of bubbles)b.el.remove();bubbles.length=0;$('rest').classList.add('on');speaking=false;speak('descanso',true)}
+function unlock(){
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
+}
+$('go').addEventListener('click',()=>{unlock();$('start').remove();running=true;nextSpawn=0;requestAnimationFrame(frame)});
+document.addEventListener('visibilitychange',()=>{last=0});
+
+// ---- menú de padres: mantener apretado el engranaje 3 s ----
+let holdT,holdStart;
+function holdTick(){const p=(performance.now()-holdStart)/3000;$('ring').style.setProperty('--p',Math.min(p,1));$('ring').style.opacity=p>.1?1:0;
+ if(p>=1){holdEnd();openMenu()}else holdT=requestAnimationFrame(holdTick)}
+function holdEnd(){cancelAnimationFrame(holdT);$('ring').style.opacity=0}
+$('gear').addEventListener('pointerdown',e=>{e.preventDefault();holdStart=performance.now();holdT=requestAnimationFrame(holdTick)});
+for(const ev of['pointerup','pointercancel','pointerleave'])$('gear').addEventListener(ev,holdEnd);
+function openMenu(){paused=true;$('optVoice').checked=opt.voice;$('optAnimal').checked=opt.animal;$('optPlop').checked=opt.plop;$('optRest').value=String(opt.rest);renderVoices();$('menu').classList.add('on')}
+$('back').addEventListener('click',()=>{if(recState)toggleRec();$('menu').classList.remove('on');$('rest').classList.remove('on');played=0;paused=false;last=0});
+$('optVoice').onchange=e=>{opt.voice=e.target.checked;saveOpt()};
+$('optAnimal').onchange=e=>{opt.animal=e.target.checked;saveOpt()};
+$('optPlop').onchange=e=>{opt.plop=e.target.checked;saveOpt()};
+$('optRest').onchange=e=>{opt.rest=+e.target.value;saveOpt()};
+renderVoices();loadRecs();
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>e.preventDefault());
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'})</script>
+</body>
+</html>

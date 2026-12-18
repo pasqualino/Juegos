@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Contamos juntos</title>
+<meta name="claude:search" content="Juego tranquilo para contar del 1 al 10 tocando objetos grandes (frutas, dinosaurios, globos, animales, peces). Una voz dice cada número y al final el total. Niveles hasta 3, 5 o 10, voces de la familia y menú escondido para padres.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#EAF4F1">
+<style>
+:root{--bg:#EAF4F1;--ink:#3D5A57;--acc:#5E8C86}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:600 18px/1.4 "Nunito",system-ui,sans-serif;touch-action:none;overscroll-behavior:none;transition:background-color .8s}
+#stage{position:fixed;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;padding:90px 40px 40px;transition:opacity .5s}
+#stage.out{opacity:0}
+.o{border:0;background:transparent;padding:0;margin:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;touch-action:none}
+.o svg{display:block;transition:transform .35s ease;pointer-events:none}
+.o.on svg{transform:scale(1.08)}
+.o .n{border-radius:50%;background:transparent;color:#fff;font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;display:grid;place-items:center;transform:scale(.6);opacity:0;transition:transform .3s ease,opacity .3s;pointer-events:none}
+.o.on .n{background:var(--acc);transform:scale(1);opacity:1}
+#win{position:fixed;inset:0;z-index:2;display:grid;place-items:center;text-align:center;background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent);opacity:0;pointer-events:none;transition:opacity .5s}
+#win.on{opacity:1}
+#win .big{font:800 min(42vmin,300px)/1 "Baloo 2",system-ui,sans-serif;transform:scale(.85);transition:transform .6s ease}
+#win.on .big{transform:scale(1)}
+#win .ph{font:600 clamp(30px,5.5vmin,52px) "Baloo 2",system-ui,sans-serif}
+@media(prefers-reduced-motion:reduce){.o svg,.o .n,#win .big,#stage,#win{transition:none}#go{animation:none}}
+#start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:var(--bg)}
+#go{width:min(48vmin,300px);aspect-ratio:1;border:0;background:transparent;cursor:pointer;animation:breathe 3.5s ease-in-out infinite;padding:0}
+#go svg{width:100%;height:100%}
+@keyframes breathe{50%{transform:scale(1.05)}}
+#gear{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;width:64px;height:64px;z-index:4;display:grid;place-items:center;opacity:.35;touch-action:none}
+#gear svg{width:30px;height:30px}
+#ring{position:absolute;inset:4px;border-radius:50%;opacity:0;background:conic-gradient(rgba(61,90,87,.5) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 24px,#000 25px);mask:radial-gradient(circle,transparent 24px,#000 25px)}
+#rest{position:fixed;inset:0;z-index:3;display:none;place-items:center;background:#F3ECF7;color:#4A3D5C;text-align:center}
+#rest.on{display:grid}
+#rest h2{font:800 clamp(34px,6vmin,56px) "Baloo 2",system-ui,sans-serif;margin:20px 0 0}
+#menu{position:fixed;inset:0;z-index:6;display:none;background:#F7F5F0;color:#2E3438;overflow:auto;touch-action:pan-y;user-select:auto;-webkit-user-select:auto}
+#menu.on{display:block}
+#menu .in{max-width:680px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 20px 40px}
+h1{font:800 34px/1.1 "Baloo 2",system-ui,sans-serif;margin:0 0 6px}
+h2.s{font:700 22px "Baloo 2",system-ui,sans-serif;margin:28px 0 6px}
+h3{font:700 15px "Nunito",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#5C6670;margin:18px 0 4px}
+p.note{margin:4px 0 0;font-size:15px;opacity:.75}
+.lv{display:flex;gap:10px}
+.lv button{flex:1;min-height:56px;border-radius:14px;border:2px solid #D6D2C8;background:#fff;color:#2E3438;font:700 18px "Nunito",system-ui,sans-serif;cursor:pointer}
+.lv button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips label{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D6D2C8;border-radius:999px;padding:10px 18px;font-size:17px}
+.chips input{width:22px;height:22px;accent-color:var(--acc)}
+label.t{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;background:#fff;border-radius:14px;margin:8px 0;font-size:18px}
+select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius:10px;border:1px solid #d9d4c8;padding:0 10px;background:#fff;color:inherit}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0}
+.row b{flex:1 1 130px}
+.st{font-size:14px;padding:2px 10px;border-radius:20px;background:#eee9df}
+.st.ok{background:#dcebe8;color:#3E6B65}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #d9d4c8;background:#fff;color:inherit;font:700 16px "Nunito",system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center}
+.btn.rec{border-color:#E7766A;color:#b8564c}
+.btn.main{background:var(--acc);color:#fff;border:0;font-size:18px;padding:0 24px}
+.btn input{display:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Juegos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<div id="stage"></div>
+<div id="win"><div><div class="big" id="bigN"></div><div class="ph" id="phrase"></div></div></div>
+<div id="rest"><div><svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="#F6D27A"/><g stroke="#F6D27A" stroke-width="10" stroke-linecap="round"><line x1="178" y1="100" x2="194" y2="100"/><line x1="155" y1="155" x2="166" y2="166"/><line x1="100" y1="178" x2="100" y2="194"/><line x1="45" y1="155" x2="34" y2="166"/><line x1="22" y1="100" x2="6" y2="100"/><line x1="45" y1="45" x2="34" y2="34"/><line x1="100" y1="22" x2="100" y2="6"/><line x1="155" y1="45" x2="166" y2="34"/></g><circle cx="80" cy="92" r="5" fill="#4A3D5C"/><circle cx="120" cy="92" r="5" fill="#4A3D5C"/><path d="M82 116q18 14 36 0" stroke="#4A3D5C" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="78" cy="70" rx="16" ry="10" fill="#fff" opacity=".35"/></svg><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
+<div id="start"><button id="go" aria-label="Empezar"></button></div>
+<div id="gear" aria-label="Ajustes (mantener apretado)"><div id="ring"></div><svg viewBox="0 0 24 24" fill="none" stroke="#3D5A57" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></div>
+<div id="menu"><div class="in">
+ <h1>Ajustes para papá y mamá</h1>
+ <p class="note">Para abrir: mantener apretado el engranaje de arriba a la derecha 3 segundos.</p>
+ <h2 class="s">Nivel</h2>
+ <div class="lv" id="lv"><button data-l="1">De 1 a 3</button><button data-l="2">Hasta 5</button><button data-l="3">Hasta 10</button></div>
+ <h2 class="s">Objetos para contar</h2>
+ <div class="chips" id="cats"></div>
+ <h2 class="s">Sesión</h2>
+ <label class="t">Sonido suave al tocar <input type="checkbox" id="optPlop" style="width:28px;height:28px;accent-color:var(--acc)"></label>
+ <label class="t">Descanso después de <select id="optRest"><option value="0">Nunca</option><option value="5">5 rondas</option><option value="10">10 rondas</option><option value="15">15 rondas</option></select></label>
+ <h2 class="s">Voces de la familia</h2>
+ <p class="note">Graben cada palabra con su voz. Lo que falte lo dice la voz del dispositivo. Si "Grabar" no funciona en este dispositivo, graben con la app de notas de voz y usen "Elegir audio".</p>
+ <div id="voices"></div>
+ <p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><button class="btn main" id="back">Volver al juego</button><a class="btn" href="../" style="text-decoration:none">Elegir otro juego</a></p>
+</div></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const E='#3D4A55';
+// ---- dibujos (paleta común, planos, sin contorno negro) ----
+const shine=(x=36,y=34)=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="5" fill="#fff" opacity=".35" transform="rotate(-30 ${x} ${y})"/>`;
+const svg=(inner)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
+const eyes=(y=52,dx=12)=>`<circle cx="${50-dx}" cy="${y}" r="4.5" fill="${E}"/><circle cx="${50+dx}" cy="${y}" r="4.5" fill="${E}"/>`;
+const DRAW={
+ manzana:c=>svg(`<path d="M50 30C30 18 10 30 12 55C14 80 32 94 50 88C68 94 86 80 88 55C90 30 70 18 50 30Z" fill="#E7766A"/><path d="M50 30C50 20 52 12 56 8" stroke="#7A5233" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 18C62 8 76 10 78 14C72 22 60 24 54 18Z" fill="#86B872"/>${shine(32,44)}`),
+ naranja:c=>svg(`<circle cx="50" cy="56" r="36" fill="#F2A65A"/><path d="M50 22C54 12 66 10 72 14C66 22 56 24 50 22Z" fill="#86B872"/><circle cx="50" cy="22" r="3" fill="#7A5233"/>${shine(34,42)}`),
+ pera:c=>svg(`<path d="M50 14C40 14 38 26 38 36C38 44 22 52 22 70C22 86 36 94 50 94C64 94 78 86 78 70C78 52 62 44 62 36C62 26 60 14 50 14Z" fill="#9CCB86"/><path d="M50 14C50 8 52 4 55 2" stroke="#7A5233" stroke-width="4" fill="none" stroke-linecap="round"/>${shine(36,62)}`),
+ frutilla:c=>svg(`<path d="M18 34C18 26 30 22 50 22C70 22 82 26 82 34C82 58 62 92 50 92C38 92 18 58 18 34Z" fill="#E7766A"/><path d="M30 26L36 12L46 22L50 8L54 22L64 12L70 26Z" fill="#86B872"/><g fill="#F6D27A"><circle cx="36" cy="42" r="2.5"/><circle cx="52" cy="40" r="2.5"/><circle cx="66" cy="44" r="2.5"/><circle cx="42" cy="56" r="2.5"/><circle cx="58" cy="58" r="2.5"/><circle cx="50" cy="72" r="2.5"/></g>`),
+ dino:c=>svg(`<path d="M42 48L47 34L54 46ZM53 46L59 32L65 47Z" fill="${c}"/><path d="M42 48L47 34L54 46ZM53 46L59 32L65 47Z" fill="#000" opacity=".12"/><path d="M14 70Q6 68 2 74Q12 58 30 58Q40 44 58 46L62 30Q64 18 76 18Q90 18 90 28Q90 36 80 36L72 36L72 52Q80 62 76 74L70 74L68 88L60 88L60 76L42 76L42 88L34 88L34 74Q24 74 14 70Z" fill="${c}"/><circle cx="80" cy="25" r="3.5" fill="${E}"/>${shine(46,56)}`),
+ globo:c=>svg(`<ellipse cx="50" cy="38" rx="27" ry="32" fill="${c}"/><path d="M46 69L54 69L50 75Z" fill="${c}"/><path d="M50 75C44 84 56 90 48 99" stroke="#9AA2B8" stroke-width="2" fill="none"/>${shine(40,24)}`),
+ pez:c=>svg(`<path d="M74 50L96 32L96 68Z" fill="${c}"/><ellipse cx="46" cy="50" rx="34" ry="24" fill="${c}"/><path d="M40 28Q50 16 60 28Z" fill="${c}"/><circle cx="28" cy="46" r="4.5" fill="${E}"/><path d="M50 40Q56 50 50 60" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/>${shine(34,36)}`),
+ perro:c=>svg(`<ellipse cx="24" cy="50" rx="11" ry="22" fill="#7A5233"/><ellipse cx="76" cy="50" rx="11" ry="22" fill="#7A5233"/><circle cx="50" cy="55" r="30" fill="#F2A65A"/>${eyes()}<ellipse cx="50" cy="66" rx="7" ry="5" fill="${E}"/>${shine()}`),
+ gato:c=>svg(`<path d="M24 40L28 14L46 32ZM76 40L72 14L54 32Z" fill="#B9A3E3"/><circle cx="50" cy="55" r="30" fill="#B9A3E3"/>${eyes()}<path d="M46 63h8l-4 5z" fill="#E58FA6"/>${shine()}`),
+ conejo:c=>svg(`<ellipse cx="38" cy="22" rx="8" ry="20" fill="#fff"/><ellipse cx="62" cy="22" rx="8" ry="20" fill="#fff"/><ellipse cx="38" cy="22" rx="4" ry="14" fill="#E58FA6"/><ellipse cx="62" cy="22" rx="4" ry="14" fill="#E58FA6"/><circle cx="50" cy="60" r="28" fill="#fff"/>${eyes(58)}<circle cx="50" cy="70" r="4" fill="#E58FA6"/>`),
+ oso:c=>svg(`<circle cx="27" cy="32" r="11" fill="#7A5233"/><circle cx="73" cy="32" r="11" fill="#7A5233"/><circle cx="50" cy="55" r="30" fill="#7A5233"/><ellipse cx="50" cy="66" rx="13" ry="10" fill="#F2A65A"/><circle cx="38" cy="50" r="4.5" fill="#F7F5F0"/><circle cx="62" cy="50" r="4.5" fill="#F7F5F0"/><ellipse cx="50" cy="63" rx="5" ry="4" fill="${E}"/>${shine()}`),
+ pollito:c=>svg(`<circle cx="50" cy="55" r="30" fill="#F6D27A"/><path d="M46 26q4-10 8 0" fill="#F6D27A"/>${eyes(50)}<path d="M42 60h16l-8 9z" fill="#F2A65A"/>${shine()}`),
+ rana:c=>svg(`<circle cx="32" cy="34" r="12" fill="#86B872"/><circle cx="68" cy="34" r="12" fill="#86B872"/><ellipse cx="50" cy="58" rx="34" ry="26" fill="#86B872"/><circle cx="32" cy="34" r="5" fill="${E}"/><circle cx="68" cy="34" r="5" fill="${E}"/><path d="M34 64q16 12 32 0" stroke="${E}" stroke-width="4" fill="none" stroke-linecap="round"/>${shine(40,50)}`),
+ leon:c=>svg(`<circle cx="50" cy="52" r="40" fill="#F2A65A"/><circle cx="50" cy="55" r="27" fill="#F6D27A"/>${eyes()}<ellipse cx="50" cy="65" rx="6" ry="4" fill="#7A5233"/>`),
+ tortuga:c=>svg(`<ellipse cx="50" cy="60" rx="34" ry="22" fill="#86B872"/><circle cx="50" cy="30" r="14" fill="#9CCB86"/><circle cx="45" cy="28" r="3.5" fill="${E}"/><circle cx="55" cy="28" r="3.5" fill="${E}"/><path d="M34 60h32M50 44v32" stroke="#9CCB86" stroke-width="4"/>`),
+ elefante:c=>svg(`<ellipse cx="22" cy="50" rx="16" ry="20" fill="#B9A3E3"/><ellipse cx="78" cy="50" rx="16" ry="20" fill="#B9A3E3"/><circle cx="50" cy="48" r="26" fill="#C9B9EA"/><path d="M44 60q0 26 10 26q4 0 4-6q-6 0-6-20z" fill="#C9B9EA"/>${eyes(44,11)}`)
+};
+const PAL=['#E7766A','#F2A65A','#7FB7D9','#E58FA6','#9CCB86','#B9A3E3'];
+// tipo: [clave dibujo, singular, plural, género, color de número grande]
+const CATS={
+ frutas:{label:'Frutas',items:[['manzana','manzana','manzanas','f','#E7766A'],['naranja','naranja','naranjas','f','#F2A65A'],['pera','pera','peras','f','#86B872'],['frutilla','frutilla','frutillas','f','#E7766A']]},
+ dinosaurios:{label:'Dinosaurios',items:[['dino','dinosaurio','dinosaurios','m',null]]},
+ globos:{label:'Globos',items:[['globo','globo','globos','m',null]]},
+ animales:{label:'Animales',items:[['perro','perro','perros','m','#F2A65A'],['gato','gato','gatos','m','#B9A3E3'],['conejo','conejo','conejos','m','#E58FA6'],['oso','oso','osos','m','#7A5233'],['pollito','pollito','pollitos','m','#F2A65A'],['rana','rana','ranas','f','#86B872'],['leon','león','leones','m','#F2A65A'],['tortuga','tortuga','tortugas','f','#86B872'],['elefante','elefante','elefantes','m','#B9A3E3']]},
+ peces:{label:'Peces',items:[['pez','pez','peces','m',null]]}
+};
+const BGS=[['#EAF4F1','#3D5A57'],['#EEF1FA','#3F4A66'],['#E6F4FB','#2F4E66']];
+const NUM=['','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'];
+const LEVEL={1:[1,3],2:[2,5],3:[3,10]};
+let opt={level:1,cats:['frutas','dinosaurios','globos','animales','peces'],plop:true,rest:10};
+try{Object.assign(opt,JSON.parse(localStorage.getItem('contar.opt')||'{}'))}catch(e){}
+const saveOpt=()=>{try{localStorage.setItem('contar.opt',JSON.stringify(opt))}catch(e){}};
+$('go').innerHTML=DRAW.manzana();
+
+// ---- palabras grabables ----
+const WORDS=[{k:'contamos',say:'¿Contamos?',g:'Frases'},...NUM.slice(1).map((w,i)=>({k:'n'+(i+1),say:w,g:'Números'})),
+ {k:'una',say:'una',g:'Números'},{k:'un',say:'un',g:'Números'},
+ ...Object.values(CATS).flatMap(c=>c.items).flatMap(it=>[{k:'s:'+it[1],say:it[1],g:'Objetos'},{k:'p:'+it[1],say:it[2],g:'Objetos'}]),
+ {k:'descanso',say:'¡Muy bien! ¿Descansamos?',g:'Frases'}];
+
+// ---- audio ----
+let ac;
+function plop(){
+ if(!opt.plop||!ac)return;
+ const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+ o.type='sine';o.frequency.setValueAtTime(620+Math.random()*120,t);o.frequency.exponentialRampToValueAtTime(300,t+.12);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.18);
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2);
+}
+let esVoice=null;
+function pickVoice(){const v=speechSynthesis.getVoices();
+ esVoice=v.find(x=>/es[-_]AR/i.test(x.lang))||v.find(x=>/es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const recs={};let cur=null,qid=0;
+function stopVoice(){if(cur){cur.pause();cur=null}try{speechSynthesis.cancel()}catch(e){}}
+function playSeg(s){return new Promise(res=>{
+ if(s.k&&recs[s.k]){const a=new Audio(recs[s.k]);cur=a;a.onended=a.onerror=()=>res();a.play().catch(()=>res());return}
+ if(!('speechSynthesis' in window))return res();
+ const u=new SpeechSynthesisUtterance(s.t);u.lang=esVoice?.lang||'es-AR';if(esVoice)u.voice=esVoice;
+ u.rate=.85;u.pitch=1.1;u.volume=.95;let done=false;const f=()=>{if(!done){done=true;res()}};u.onend=u.onerror=f;
+ speechSynthesis.speak(u);setTimeout(f,600+s.t.length*110)})}
+// segs: [{k,t}]; full: texto entero si no hay ninguna grabación
+async function say(segs,full){
+ const id=++qid;stopVoice();
+ const any=segs.some(s=>recs[s.k]);
+ const list=any?segs:[{t:full||segs.map(s=>s.t).join(' ')}];
+ for(const s of list){if(id!==qid)return;await playSeg(s)}
+}
+
+// ---- voces de la familia (IndexedDB) ----
+let db;
+function openDB(){return new Promise(r=>{try{const q=indexedDB.open('contar',1);q.onupgradeneeded=()=>q.result.createObjectStore('rec');q.onsuccess=()=>r(db=q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+const store=m=>db.transaction('rec',m).objectStore('rec');
+async function loadRecs(){await openDB();if(!db)return;for(const w of WORDS){await new Promise(r=>{try{const q=store('readonly').get(w.k);q.onsuccess=()=>{if(q.result)recs[w.k]=URL.createObjectURL(q.result);r()};q.onerror=r}catch(e){r()}})}renderVoices()}
+function setRec(k,blob){if(recs[k])URL.revokeObjectURL(recs[k]);delete recs[k];if(blob)recs[k]=URL.createObjectURL(blob);
+ if(db){try{blob?store('readwrite').put(blob,k):store('readwrite').delete(k)}catch(e){}}renderVoices()}
+let recState=null;
+function renderVoices(){let g='',h='';
+ for(const w of WORDS){if(w.g!==g){g=w.g;h+=`<h3>${g}</h3>`}
+  h+=`<div class="row"><b>${w.say}</b><span class="st ${recs[w.k]?'ok':''}">${recs[w.k]?'Grabado':'Falta'}</span>
+  <button class="btn rec" data-r="${w.k}">${recState?.k===w.k?'Detener':'Grabar'}</button>
+  <button class="btn" data-t="${w.k}">Escuchar</button>
+  <label class="btn">Elegir audio<input type="file" accept="audio/*" data-f="${w.k}"></label>
+  ${recs[w.k]?`<button class="btn" data-x="${w.k}">Borrar</button>`:''}</div>`}
+ $('voices').innerHTML=h}
+async function toggleRec(k){
+ if(recState){const s=recState;recState=null;s.mr.stop();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mr=new MediaRecorder(st),chunks=[];
+  mr.ondataavailable=e=>chunks.push(e.data);
+  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());setRec(k,new Blob(chunks,{type:mr.mimeType||'audio/mp4'}))};
+  recState={k,mr};mr.start();renderVoices();
+ }catch(e){$('recmsg')||$('voices').insertAdjacentHTML('beforebegin','<p class="note" id="recmsg">Este dispositivo no deja grabar desde acá. Usen "Elegir audio" con una grabación de notas de voz.</p>')}}
+$('voices').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.r)toggleRec(b.dataset.r);
+ if(b.dataset.t){unlock();const w=WORDS.find(x=>x.k===b.dataset.t);say([{k:w.k,t:w.say}])}
+ if(b.dataset.x)setRec(b.dataset.x,null)});
+$('voices').addEventListener('change',e=>{const f=e.target.files?.[0];if(f&&e.target.dataset.f)setRec(e.target.dataset.f,f)});
+
+// ---- juego ----
+const stage=$('stage');
+const rnd=n=>Math.floor(Math.random()*n);
+let round=null,lastN=0,lastKind='',rounds=0,bgI=0,busy=false;
+function layout(n){
+ const W=innerWidth-80,H=innerHeight-130;
+ const cols=n<=5?n:Math.ceil(n/2),rows=n<=5?1:2;
+ const s=Math.floor(Math.min(220,W/cols*.78,(H/rows-70)*.95));
+ return {s,gap:Math.floor(Math.min(64,W/cols*.22)),cols}}
+function newRound(){
+ const cats=opt.cats.length?opt.cats:['frutas'];
+ const all=cats.flatMap(c=>CATS[c].items);
+ let it;do{it=all[rnd(all.length)]}while(all.length>1&&it[0]===lastKind);lastKind=it[0];
+ const [a,b]=LEVEL[opt.level]||LEVEL[1];
+ let n;do{n=a+rnd(b-a+1)}while(b>a&&n===lastN);lastN=n;
+ const col=PAL[rnd(PAL.length)];
+ round={it,n,col,count:0,done:false};
+ bgI=(bgI+1)%BGS.length;document.body.style.setProperty('--bg',BGS[bgI][0]);document.body.style.setProperty('--ink',BGS[bgI][1]);
+ const {s,gap,cols}=layout(n);
+ stage.style.gap=`8px ${gap}px`;stage.style.maxWidth='';
+ stage.style.padding=`90px ${Math.max(40,(innerWidth-cols*(s+gap))/2)}px 40px`;
+ stage.innerHTML='';
+ const html=DRAW[it[0]](col);
+ for(let i=0;i<n;i++){
+  const o=document.createElement('button');o.className='o';o.setAttribute('aria-label',it[1]);
+  o.innerHTML=html+`<span class="n" style="width:${Math.round(s*.34)}px;height:${Math.round(s*.34)}px;font-size:${Math.round(s*.22)}px;line-height:1"></span>`;
+  o.firstChild.setAttribute('width',s);o.firstChild.setAttribute('height',s);
+  o.addEventListener('pointerdown',e=>{e.preventDefault();tap(o)});
+  stage.appendChild(o)}
+ stage.classList.remove('out');
+ const art=it[3]==='f'?'las':'los';
+ setTimeout(()=>{if(round&&!round.count)say([{k:'contamos',t:'¿Contamos'},{k:'p:'+it[1],t:it[2]}],`¿Contamos ${art} ${it[2]}?`)},500);
+}
+function tap(o){
+ if(!round||round.done||o.classList.contains('on'))return;
+ round.count++;o.classList.add('on');o.querySelector('.n').textContent=round.count;
+ plop();say([{k:'n'+round.count,t:NUM[round.count]}]);
+ if(round.count===round.n){round.done=true;setTimeout(celebrate,900)}
+}
+function celebrate(){
+ const {it,n,col}=round;
+ const one=n===1;
+ const word=one?(it[3]==='f'?'una':'un'):NUM[n];
+ const text=`¡${word[0].toUpperCase()+word.slice(1)} ${one?it[1]:it[2]}!`;
+ $('bigN').textContent=n;$('bigN').style.color=it[4]||col;$('phrase').textContent=text;
+ $('win').classList.add('on');
+ say([{k:one?word:'n'+n,t:word},{k:(one?'s:':'p:')+it[1],t:one?it[1]:it[2]}],text);
+ setTimeout(()=>{
+  rounds++;
+  if(opt.rest>0&&rounds>=opt.rest){rest();return}
+  stage.classList.add('out');$('win').classList.remove('on');
+  setTimeout(newRound,550)},3600);
+}
+function rest(){$('win').classList.remove('on');stage.innerHTML='';round=null;$('rest').classList.add('on');say([{k:'descanso',t:'¡Muy bien! ¿Descansamos?'}])}
+function unlock(){
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
+}
+$('go').addEventListener('click',()=>{unlock();$('start').remove();newRound()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!round||round.done)return;const {s,gap,cols}=layout(round.n);
+ stage.style.gap=`8px ${gap}px`;stage.style.padding=`90px ${Math.max(40,(innerWidth-cols*(s+gap))/2)}px 40px`;
+ stage.querySelectorAll('.o').forEach(o=>{o.firstChild.setAttribute('width',s);o.firstChild.setAttribute('height',s);const n=o.querySelector('.n');n.style.width=n.style.height=Math.round(s*.34)+'px';n.style.fontSize=Math.round(s*.22)+'px'})},200)});
+
+// ---- menú de padres: mantener apretado el engranaje 3 s ----
+let holdT,holdStart;
+function holdTick(){const p=(performance.now()-holdStart)/3000;$('ring').style.setProperty('--p',Math.min(p,1));$('ring').style.opacity=p>.1?1:0;
+ if(p>=1){holdEnd();openMenu()}else holdT=requestAnimationFrame(holdTick)}
+function holdEnd(){cancelAnimationFrame(holdT);$('ring').style.opacity=0}
+$('gear').addEventListener('pointerdown',e=>{e.preventDefault();holdStart=performance.now();holdT=requestAnimationFrame(holdTick)});
+for(const ev of['pointerup','pointercancel','pointerleave'])$('gear').addEventListener(ev,holdEnd);
+function renderMenu(){
+ $('lv').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.l===opt.level)));
+ $('cats').innerHTML=Object.entries(CATS).map(([k,c])=>`<label><input type="checkbox" data-c="${k}" ${opt.cats.includes(k)?'checked':''}>${c.label}</label>`).join('');
+ $('optPlop').checked=opt.plop;$('optRest').value=String(opt.rest)}
+function openMenu(){stopVoice();renderMenu();renderVoices();$('menu').classList.add('on')}
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;opt.level=+b.dataset.l;saveOpt();renderMenu()});
+$('cats').addEventListener('change',e=>{const k=e.target.dataset.c;opt.cats=opt.cats.filter(x=>x!==k);if(e.target.checked)opt.cats.push(k);if(!opt.cats.length){opt.cats=[k];e.target.checked=true}saveOpt()});
+$('optPlop').onchange=e=>{opt.plop=e.target.checked;saveOpt()};
+$('optRest').onchange=e=>{opt.rest=+e.target.value;saveOpt()};
+$('back').addEventListener('click',()=>{if(recState)toggleRec();$('menu').classList.remove('on');$('rest').classList.remove('on');$('win').classList.remove('on');
+ rounds=0;if(!$('start'))newRound()});
+loadRecs();
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>e.preventDefault());
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'})</script>
+</body>
+</html>
