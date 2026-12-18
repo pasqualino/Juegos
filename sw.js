@@ -1,6 +1,6 @@
 // Guarda la app entera para que funcione sin internet.
 // Al publicar cambios, subir VERSION para que las tablets bajen lo nuevo.
-const VERSION = 'juegos-v23';
+const VERSION = 'juegos-v24';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'anim.js', 'fondo.css', 'comun.js',
   'ajustes/', 'ajustes/index.html', 'grabador.js', 'palabras.js', 'img/burbujas.svg', 'img/engranaje.svg',
@@ -18,6 +18,8 @@ const FILES = [
   'fonts/fonts.css', 'fonts/baloo2.woff2', 'fonts/nunito.woff2',
   'icons/icon-192-osito.png', 'icons/icon-512-osito.png', 'icons/apple-touch-icon-osito.png', 'icons/favicon-32-osito.png'
 ];
+// La voz de la app (voz/*.mp3): la lista sale de voz/voz.js.
+try { importScripts('voz/voz.js'); FILES.push('voz/voz.js', ...Object.values(self.VOZ).map(f => 'voz/' + f)); } catch (e) {}
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

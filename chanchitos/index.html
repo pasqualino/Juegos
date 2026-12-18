@@ -136,19 +136,14 @@ const WORDS=[
  {k:'descanso',say:'¡Muy bien! ¿Descansamos?',img:'sol'}];
 const recs={};
 Comun.voces('chanchitos',WORDS).then(r=>Object.assign(recs,r));
-let esVoice=null,current=null;
-function pickVoice(){const v=speechSynthesis.getVoices();
- esVoice=v.find(x=>/es[-_]AR/i.test(x.lang))||v.find(x=>/es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+let current=null;
 function say(k){
  const w=WORDS.find(x=>x.k===k);if(!w)return;
  if(opt.texto){$('cap').textContent=w.say;$('cap').classList.add('on')}
  if(!opt.voz)return;
  if(current){try{current.pause()}catch(e){}current=null}
  if(recs[k]){current=new Audio(recs[k]);current.play().catch(()=>{});return}
- if(!('speechSynthesis' in window))return;
- const u=new SpeechSynthesisUtterance(w.say);u.lang=esVoice?.lang||'es-AR';if(esVoice)u.voice=esVoice;
- u.rate=.88;u.pitch=1.1;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u);
+ Comun.decir(w.say,{rate:.88,volumen:.9});
 }
 const capOff=()=>$('cap').classList.remove('on');
 
@@ -430,7 +425,7 @@ async function cuento(){
 
 // ---- empezar, pausa, ajustes ----
 function ensureAudio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
-$('go').addEventListener('click',()=>{ensureAudio();if('speechSynthesis' in window)speechSynthesis.cancel();
+$('go').addEventListener('click',()=>{ensureAudio();Comun.callar();
  const s=$('start');s.style.transition='opacity .4s';s.style.opacity=0;setTimeout(()=>s.remove(),400);
  Comun.empezar();paused=false;cuento()});
 function openMenu(){paused=true;$('optTexto').checked=opt.texto;$('optVoz').checked=opt.voz;$('menu').classList.add('on')}

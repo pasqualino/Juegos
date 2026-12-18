@@ -167,18 +167,12 @@ function tone(freq,when,dur,vol,type='sine'){
 const PENTA=[392,440,523.25,587.33,659.25,783.99,880];
 function note(i){if(opt.notes)tone(PENTA[Math.min(i,PENTA.length-1)],0,.35,.07,'triangle')}
 function chime(){[523.25,659.25,783.99].forEach((f,i)=>tone(f,i*.13,.6,.09))}
-let esVoice=null;
-function pickVoice(){const v=speechSynthesis.getVoices();
- esVoice=v.find(x=>/es[-_]AR/i.test(x.lang))||v.find(x=>/es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 const WORDS=[...KINDS.map(k=>({k:k.k,say:k.say,img:k.k})),{k:'llego',say:'¡Llegó!',img:'casa'},{k:'descanso',say:'¡Muy bien! ¿Descansamos?',img:'sol'}];
 const recs={};
 function speak(word,force){
  if(!opt.voice&&!force)return;
  if(recs[word]){const a=new Audio(recs[word]);a.play().catch(()=>{});return}
- if(!('speechSynthesis' in window))return;
- const u=new SpeechSynthesisUtterance(WORDS.find(w=>w.k===word)?.say||word);u.lang=esVoice?.lang||'es-AR';if(esVoice)u.voice=esVoice;
- u.rate=.85;u.pitch=1.1;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u);
+ Comun.decir(WORDS.find(w=>w.k===word)?.say||word,{volumen:.9});
 }
 
 // ---- voces de la familia (se graban en Ajustes del menú principal) ----

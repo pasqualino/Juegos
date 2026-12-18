@@ -226,16 +226,10 @@ $('hok').onclick=async()=>{const key=H.key,[j]=partes(key);oido.pause();
  const ws=lista[j]||[],i=ws.indexOf(palabra(key));
  const sig=[...ws.slice(i+1),...ws.slice(0,i)].find(w=>!recs[j+':'+w.k]);
  if(sig)abrirHoja(j+':'+sig.k,'<b>¡Guardado!</b> Sigue la próxima.');else cerrarHoja()};
-let esVoice=null;
-function pickVoice(){const v=speechSynthesis.getVoices();
- esVoice=v.find(x=>/es[-_]AR/i.test(x.lang))||v.find(x=>/es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function listen(key){
  if(recs[key]){new Audio(recs[key]).play().catch(()=>{});return}
  const i=key.indexOf(':'),w=(lista[key.slice(0,i)]||[]).find(x=>x.k===key.slice(i+1));
- if(!w||!('speechSynthesis' in window))return;
- const u=new SpeechSynthesisUtterance(w.say);u.lang=esVoice?.lang||'es-AR';if(esVoice)u.voice=esVoice;u.rate=.85;u.pitch=1.1;
- speechSynthesis.cancel();speechSynthesis.speak(u)}
+ if(w)Comun.decir(w.say)}
 $('voices').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.r)abrirHoja(b.dataset.r);
  if(b.dataset.t)listen(b.dataset.t);
