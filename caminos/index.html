@@ -20,10 +20,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #scene .fade{transition:opacity .5s ease}
 #start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:var(--bg)}
-#go{width:min(48vmin,300px);aspect-ratio:1;border:0;padding:0;border-radius:50%;cursor:pointer;background:#fff;animation:breathe 3.5s ease-in-out infinite}
-#go svg{width:100%;height:100%;display:block}
-@keyframes breathe{50%{transform:scale(1.05)}}
-@media(prefers-reduced-motion:reduce){#go{animation:none}}
+#go{position:relative;width:min(48vmin,300px);aspect-ratio:1;border:0;padding:0;border-radius:50%;cursor:pointer;background:#fff;display:block}
+#go svg{width:100%;height:100%;display:block;pointer-events:none}
 #rest{position:fixed;inset:0;z-index:3;display:none;place-items:center;background:#F3ECF7;color:#4A3D5C;text-align:center}
 #rest.on{display:grid}
 #rest h2{font:800 clamp(34px,6vmin,56px) "Baloo 2",system-ui,sans-serif;margin:20px 0 0}
@@ -50,13 +48,8 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
 </head>
 <body>
 <svg id="scene" viewBox="0 0 1024 768" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
-<div id="rest"><div><svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="#F6D27A"/><g stroke="#F6D27A" stroke-width="10" stroke-linecap="round"><line x1="178" y1="100" x2="194" y2="100"/><line x1="155" y1="155" x2="166" y2="166"/><line x1="100" y1="178" x2="100" y2="194"/><line x1="45" y1="155" x2="34" y2="166"/><line x1="22" y1="100" x2="6" y2="100"/><line x1="45" y1="45" x2="34" y2="34"/><line x1="100" y1="22" x2="100" y2="6"/><line x1="155" y1="45" x2="166" y2="34"/></g><circle cx="80" cy="92" r="5" fill="#4A3D5C"/><circle cx="120" cy="92" r="5" fill="#4A3D5C"/><path d="M82 116q18 14 36 0" stroke="#4A3D5C" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="78" cy="70" rx="16" ry="10" fill="#fff" opacity=".35"/></svg><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
-<div id="start"><button id="go" aria-label="Empezar"><svg viewBox="0 0 100 100" aria-hidden="true">
- <path d="M22 66 Q50 32 78 66" stroke="#EEF6E8" stroke-width="14" fill="none" stroke-linecap="round"/>
- <path d="M22 66 Q36 49 50 49" stroke="#9CCB86" stroke-width="5" fill="none" stroke-linecap="round"/>
- <image href="../img/casa.svg" x="62" y="46" width="28" height="28"/>
- <image href="../img/perro.svg" x="9" y="52" width="26" height="26"/>
-</svg></button></div>
+<div id="rest"><div><img src="../img/sol.svg" alt="" width="200" height="200" style="display:block;margin:0 auto"><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
+<div id="start"><button id="go" aria-label="Empezar"></button></div>
 <div id="menu"><div class="in">
  <h1>Ajustes de Caminitos</h1>
  <p class="note">Sonidos, descanso y voces de la familia están en los Ajustes del menú principal (engranaje de arriba a la derecha, mantener apretado).</p>
@@ -69,6 +62,7 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
  <p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><button class="btn main" id="back">Volver al juego</button><a class="btn" href="../" style="text-decoration:none">Elegir otro juego</a></p>
 </div></div>
 <script src="../comun.js"></script>
+<script src="../anim.js"></script>
 <script>
 {
 const NS='http://www.w3.org/2000/svg';
@@ -79,8 +73,8 @@ const scene=$('scene');
 const IMG=k=>`../img/${k}.svg`;
 const KINDS=[
  {k:'perro',say:'el perrito',to:'casa'},{k:'gato',say:'el gatito',to:'casa'},{k:'conejo',say:'el conejito',to:'zanahoria'},
- {k:'oso',say:'el osito',to:'casa'},{k:'pollito',say:'el pollito',to:'nido'},{k:'pez2',say:'el pececito',to:'laguna'},
- {k:'rana',say:'la ranita',to:'laguna'},{k:'leon',say:'el leoncito',to:'casa'},{k:'tortuga',say:'la tortuguita',to:'laguna'},
+ {k:'oso',say:'el osito',to:'casa'},{k:'pollito',say:'el pollito',to:'nido'},{k:'pez2',say:'el pececito',to:'agua'},
+ {k:'rana',say:'la ranita',to:'agua'},{k:'leon',say:'el leoncito',to:'casa'},{k:'tortuga',say:'la tortuguita',to:'agua'},
  {k:'elefante',say:'el elefantito',to:'casa'}];
 const TRAIL=['#E7766A','#7FB7D9','#9CCB86','#B9A3E3','#F2A65A','#E58FA6'];
 
@@ -211,7 +205,7 @@ function arrive(){
  R.ani.style.transform=`translate(${x}px,${y}px)`;R.ani.getBoundingClientRect();
  R.ani.style.transition='transform .6s ease';
  R.ani.style.transform=`translate(${x}px,${y+(R.kind.to==='casa'?20:0)}px) scale(.75)`;
- R.place.firstChild.style.transform='scale(1.08)';
+ R.place.firstChild.style.transform='scale(1.08)';Calma.contento(R.place.firstChild);
  chime();setTimeout(()=>speak('llego'),350);
  rounds++;
  setTimeout(()=>{R.place.firstChild.style.transform=''},700);
@@ -247,6 +241,7 @@ $('optWide').onchange=e=>{opt.wide=e.target.value==='1'?1:0;saveOpt()};
 $('optVoice').onchange=e=>{opt.voice=e.target.checked;saveOpt()};
 $('optNotes').onchange=e=>{opt.notes=e.target.checked;saveOpt()};
 Comun.esquina({juego:'caminos',ajustes:openMenu,pausar:hideGuide,seguir:()=>{if($('rest').classList.contains('on'))$('back').click()}});
+Comun.icono($('go'),'caminos','16%');Calma.respirar($('go'));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 }

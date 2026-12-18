@@ -24,10 +24,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#EEF1FA;color:#3F4A66;
 .card{display:block;width:var(--c);text-decoration:none;color:inherit;touch-action:manipulation}
 .tile{position:relative;width:100%;aspect-ratio:1.13;border-radius:16%/18%;border:6px solid #fff;transition:transform .35s ease}
 .card:active .tile,.card.on .tile{transform:scale(1.06)}
-.ic{position:absolute;inset:9%}
-.ic img,.ic svg,.ic b{position:absolute;pointer-events:none}
 .name{text-align:center;margin-top:8px;font-size:clamp(16px,2.3vmin,21px);opacity:.7}
-.num{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;line-height:1;-webkit-text-stroke:.14em #fff;paint-order:stroke fill;text-shadow:0 .05em .1em rgba(46,52,56,.14)}
 #dots{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px;pointer-events:none}
 #dots i{width:14px;height:14px;border-radius:50%;background:#3F4A66;opacity:.2}
 #dots i.on{opacity:.55}
@@ -41,19 +38,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#EEF1FA;color:#3F4A66;
 <script src="comun.js"></script>
 <script>
 // Cada juego: carpeta, nombre (para los adultos), color de su fondo y su dibujo (Fluent Emoji, en img/).
-// Para sumar un juego: agregarlo acá y en Comun.JUEGOS (comun.js).
-const I=(n,st)=>`<img src="img/${n}.svg" alt="" style="${st}">`;
-const MENU=[
- {href:'contar/',nombre:'Contamos',color:'#EAF4F1',ic:
-  I('manzana','left:4%;top:44%;width:40%')+I('manzana','left:30%;top:4%;width:40%')+I('manzana','left:56%;top:44%;width:40%')+
-  '<b class="num" style="left:0;right:0;text-align:center;top:30%;font-size:calc(var(--c)*.36);color:#EDBE45">3</b>'},
- {href:'burbujas/',nombre:'Burbujas',color:'#E6F4FB',ic:I('burbujas','left:6%;top:4%;width:88%')},
- {href:'caminos/',nombre:'Caminitos',color:'#EEF6E8',ic:
-  '<svg viewBox="0 0 100 100" style="inset:0;width:100%;height:100%"><path d="M14 78 Q30 20 60 50 T90 40" stroke="#C9E2BB" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M14 78 Q30 20 60 50 T90 40" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 5" fill="none" stroke-linecap="round"/></svg>'+
-  I('perro','left:-2%;top:54%;width:40%')+I('casa','left:58%;top:2%;width:42%')},
- {href:'vestir/',nombre:'Vestimos al osito',color:'#F3ECF7',ic:
-  I('osito','left:14%;top:12%;width:72%')+I('gorra','left:62%;top:-2%;width:36%')+I('paraguas','left:-2%;top:54%;width:40%')}
-];
+// Los juegos y sus dibujos están en comun.js (Comun.JUEGOS e ICONOS): para sumar un juego, agregarlo ahí.
+const MENU=Comun.JUEGOS.map(j=>({href:j.id+'/',nombre:j.nombre,color:j.color,id:j.id}));
 const POR_PAGINA=6;
 const pages=document.getElementById('pages'),dots=document.getElementById('dots');
 function armar(){
@@ -68,7 +54,8 @@ function armar(){
   pg.style.maxWidth='';pg.style.width='100%';
   for(const g of MENU.slice(p*POR_PAGINA,(p+1)*POR_PAGINA)){
    const a=document.createElement('a');a.className='card';a.href=g.href;a.setAttribute('aria-label',g.nombre);
-   a.innerHTML=`<div class="tile" style="background:${g.color}"><div class="ic">${g.ic}</div></div><div class="name">${g.nombre}</div>`;
+   a.innerHTML=`<div class="tile" style="background:${g.color}"></div><div class="name">${g.nombre}</div>`;
+   Comun.icono(a.firstChild,g.id);
    a.addEventListener('pointerdown',()=>a.classList.add('on'));
    pg.appendChild(a)}
   // que cada fila quede con `cols` tarjetas

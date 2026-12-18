@@ -16,6 +16,22 @@
     { id: 'vestir', nombre: 'Vestimos al osito', icono: 'osito', color: '#F3ECF7' }
   ];
 
+  // ---- dibujo de cada juego: el mismo en el menú y en la pantalla de empezar ----
+  const I = (n, st) => `<img src="${IMG(n)}" alt="" draggable="false" style="${st}">`;
+  const ICONOS = {
+    contar: I('manzana', 'left:4%;top:44%;width:40%') + I('manzana', 'left:30%;top:4%;width:40%') + I('manzana', 'left:56%;top:44%;width:40%') +
+      '<b class="cm-num" style="left:0;right:0;top:30%;color:#EDBE45">3</b>',
+    burbujas: I('burbujas', 'left:6%;top:4%;width:88%'),
+    caminos: '<svg viewBox="0 0 100 100" style="inset:0;width:100%;height:100%"><path d="M14 78 Q30 20 60 50 T90 40" stroke="#C9E2BB" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M14 78 Q30 20 60 50 T90 40" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 5" fill="none" stroke-linecap="round"/></svg>' +
+      I('perro', 'left:-2%;top:54%;width:40%') + I('casa', 'left:58%;top:2%;width:42%'),
+    vestir: I('osito', 'left:14%;top:12%;width:72%') + I('gorra', 'left:62%;top:-2%;width:36%') + I('paraguas', 'left:-2%;top:54%;width:40%')
+  };
+  // Pone el dibujo del juego dentro de `el` (que tiene que tener tamaño). inset: margen interno.
+  function icono(el, juego, inset = '9%') {
+    estilo();
+    el.innerHTML = `<div class="cm-ic" style="inset:${inset}">${ICONOS[juego] || ''}</div>`;
+  }
+
   // ---- ajustes generales ----
   const opt = { sonidos: true, descanso: 10 }; // descanso en minutos de juego (0 = nunca)
   try { Object.assign(opt, JSON.parse(localStorage.getItem('juegos.opt') || '{}')); } catch (e) {}
@@ -100,6 +116,9 @@
 
   // ---- botón de la esquina ----
   const CSS = `
+.cm-ic{position:absolute;pointer-events:none;container-type:size}
+.cm-ic img,.cm-ic svg,.cm-ic b{position:absolute;pointer-events:none}
+.cm-num{font:800 45cqw "Baloo 2",system-ui,sans-serif;text-align:center;line-height:1;-webkit-text-stroke:.14em #fff;paint-order:stroke fill;text-shadow:0 .05em .1em rgba(46,52,56,.14)}
 #cm-esq{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:68px;height:68px;z-index:40;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.55);opacity:.5;touch-action:none;-webkit-tap-highlight-color:transparent;transition:opacity .3s}
 #cm-esq img{width:42px;height:42px;pointer-events:none}
 #cm-esq.on{opacity:1}
@@ -169,5 +188,5 @@
     sinAtras();
   }
 
-  window.Comun = { JUEGOS, opt, guardar, empezar, descansar, jugado, voces, grabacion, guardarGrabacion, esquina, esquinaMenu, IMG };
+  window.Comun = { JUEGOS, icono, opt, guardar, empezar, descansar, jugado, voces, grabacion, guardarGrabacion, esquina, esquinaMenu, IMG };
 })();
