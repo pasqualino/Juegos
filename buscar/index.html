@@ -30,14 +30,13 @@ img{-webkit-user-drag:none;pointer-events:none}
 .obj.si .halo{opacity:.7}
 .obj.si.listo .halo{opacity:0}
 .obj.pista .halo{opacity:.45}
-/* botones de lugar (como en vestir): arriba al centro; hay que dejar el dedo 0,7 s, así la palma no los cambia sin querer */
-#places{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:20px;z-index:2}
-.place{position:relative;width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(63,74,102,.10);display:grid;place-items:center;opacity:.8;transition:transform .35s ease,opacity .35s ease;touch-action:none}
-.place img{width:62px;height:62px}
-.place.cur{opacity:1;box-shadow:0 0 0 5px #5E8C86}
-.place .hold{position:absolute;inset:-6px;border-radius:50%;opacity:0;background:conic-gradient(#5E8C86 calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 50px,#000 51px);mask:radial-gradient(circle,transparent 50px,#000 51px)}
-.place.on{transform:scale(1.08);opacity:1}
-@media(max-height:500px),(max-width:500px){#places{gap:14px}.place{width:72px;height:72px}.place img{width:46px;height:46px}.place .hold{-webkit-mask:radial-gradient(circle,transparent 38px,#000 39px);mask:radial-gradient(circle,transparent 38px,#000 39px)}}
+/* botón de lugar: arriba a la izquierda, chico y casi transparente como el engranaje (Marcos: que no llame la atención).
+   Muestra la escena que sigue; hay que dejar el dedo 0,7 s (se llena un anillo), así un toque o la palma no lo cambian. */
+#places{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:2}
+.place{position:relative;width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.55);display:grid;place-items:center;opacity:.45;transition:opacity .3s;touch-action:none}
+.place img{width:44px;height:44px}
+.place .hold{position:absolute;inset:-5px;border-radius:50%;opacity:0;background:conic-gradient(#5E8C86 calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 33px,#000 34px);mask:radial-gradient(circle,transparent 33px,#000 34px)}
+.place.on{opacity:1}
 #start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:#F4E3DA}
 #go{position:relative;width:min(48vmin,300px);aspect-ratio:1;border:0;padding:0;border-radius:50%;cursor:pointer;background:#fff;display:block}
 #rest{position:fixed;inset:0;z-index:3;display:none;place-items:center;background:#F3ECF7;color:#4A3D5C;text-align:center}
@@ -194,14 +193,11 @@ const activas=()=>{const a=Object.keys(ESCENAS).filter(k=>opt.escenas[k]);return
 const caja=(x,y,s,k)=>({x0:x-s/2,y0:y-s*PIE[k],x1:x+s/2,y1:y+s*(1-PIE[k])});
 const choca=(a,b,m)=>a.x0+m<b.x1&&b.x0+m<a.x1&&a.y0+m<b.y1&&b.y0+m<a.y1;
 // el engranaje de la esquina (arriba a la derecha) no tapa nada
-// ni los botones de lugar (arriba al centro)
+// ni el botón de lugar (arriba a la izquierda)
 function seVe(c){const m=12/K,g=110/K;
  if(c.x0<VIS.x0+m||c.x1>VIS.x1-m||c.y0<VIS.y0+m||c.y1>VIS.y1-m)return false;
  if(c.x1>VIS.x1-g&&c.y0<VIS.y0+g)return false;
- const pl=$('places').getBoundingClientRect();
- if(pl.width){const cx=(VIS.x0+VIS.x1)/2,w=(pl.width/2+16)/K,h=(pl.bottom+12)/K;
-  if(c.x1>cx-w&&c.x0<cx+w&&c.y0<VIS.y0+h)return false}
- return true}
+ return !(c.x0<VIS.x0+g&&c.y0<VIS.y0+g)}
 
 // Elige las cosas y dónde va cada una. Cambia en cada vuelta, así no se aprende de memoria.
 function armar(){
@@ -284,15 +280,15 @@ $('view').addEventListener('pointerdown',e=>{
  clearTimeout(repetir);repetir=later(()=>{if(obj&&!ocupado&&!paused)speak('q_'+obj.k)},2600);
 });
 
-// ---- botones de lugar: dejar el dedo 0,7 s (se llena un anillo) cambia de escena ----
+// ---- botón de lugar: muestra la escena que sigue; dejar el dedo 0,7 s (se llena un anillo) la cambia ----
 function renderPlaces(){
- const a=activas();
- $('places').innerHTML=a.length<2?'':a.map(k=>`<div class="place${k===eKey?' cur':''}" data-p="${k}"><div class="hold"></div><img src="${IMG(ESCENAS[k].icono)}" alt=""></div>`).join('');
+ const a=activas(),k=a[(a.indexOf(eKey)+1)%a.length];
+ $('places').innerHTML=a.length<2?'':`<div class="place" data-p="${k}" aria-label="Cambiar de lugar (mantener apretado)"><div class="hold"></div><img src="${IMG(ESCENAS[k].icono)}" alt=""></div>`;
 }
 let placeHold=null;
 $('places').addEventListener('pointerdown',e=>{
  const b=e.target.closest('.place');e.preventDefault();e.stopPropagation();
- if(!b||paused||placeHold||b.classList.contains('cur')||$('start'))return;
+ if(!b||paused||placeHold||$('start'))return;
  const h=b.querySelector('.hold'),t0=performance.now();b.classList.add('on');
  const tick=()=>{const p=(performance.now()-t0)/700;h.style.setProperty('--p',Math.min(p,1));h.style.opacity=1;
   if(p>=1){endHold();callar();plop();escena(b.dataset.p)}else placeHold.raf=requestAnimationFrame(tick)};
