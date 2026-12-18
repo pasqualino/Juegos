@@ -8,3 +8,5 @@ Todos los dibujos de `img/` salen de acá (estilo "cuento en acuarela", elegido 
 
 Para sumar un dibujo: agregarlo a `set2.py` (o un set nuevo) y correr `python3 hornear.py ../../img <nombre>`.
 Piezas que se animan por separado (por ejemplo `lobo-cuerpo` y `lobo-cola`) comparten el mismo marco para encimarse exacto.
+
+- `set4.py`: pelota, auto, libro, lupa y árbol (juego "¿Dónde está…?"). `escenas_buscar.py`: las escenas de ese juego (cuarto, jardín) en `buscar/`.
