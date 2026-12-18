@@ -2,7 +2,7 @@
 // Al publicar cambios, subir VERSION para que las tablets bajen lo nuevo.
 const VERSION = 'juegos-v3';
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest',
+  './', 'index.html', 'manifest.webmanifest', 'anim.js',
   'contar/', 'contar/index.html',
   'burbujas/', 'burbujas/index.html',
   'caminos/', 'caminos/index.html',
