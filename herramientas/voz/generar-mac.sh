@@ -1,19 +1,20 @@
 #!/bin/bash
 # Genera todas las frases de la app con una voz molde, en una Mac con chip M1 o más nuevo.
-# No sube nada a ningún lado: deja voz-molde.zip en el Escritorio.
+# Trabaja en la carpeta donde se corre y deja ahí voz-molde.zip. No sube nada a ningún lado.
 #
 #   bash generar-mac.sh "/ruta/a/la/nota de voz.m4a"
 #
 # La nota de voz tiene que ser la lectura de herramientas/voz/LEEME.md (sección "Voz molde");
 # los tramos de abajo están medidos para la grabación de Marcos del 2026-12-18.
 set -euo pipefail
+trap 'echo "*** Falló en la línea $LINENO del script. Mandale a Claude lo que dice arriba."' ERR
+[ $# -ge 1 ] || { echo "Uso: bash generar-mac.sh \"nota de voz.m4a\""; exit 1; }
 NOTA="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 [ -f "$NOTA" ] || { echo "No encuentro la nota de voz: $1"; exit 1; }
 RAMA=claude/project-thread-dzrkt7
-W="$HOME/juegos-voz"
-mkdir -p "$W" && cd "$W"
+W="$(pwd)"
 echo "== 1/5 Herramientas (uv, Python 3.11)"
-command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
+command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh </dev/null
 export PATH="$HOME/.local/bin:$PATH"
 echo "== 2/5 Código de la app"
 rm -rf juegos && curl -fsSL -o juegos.zip "https://codeload.github.com/pasqualino/juegos/zip/refs/heads/$RAMA"
@@ -38,5 +39,5 @@ echo "== 5/5 Generando las frases (se puede cortar con Ctrl-C y volver a correr:
 cd juegos
 HF_HUB_DISABLE_XET=1 PYTORCH_ENABLE_MPS_FALLBACK=1 python herramientas/voz/generar.py \
   --ref="$W/molde.wav" --velocidad=0.85 --salida="$W/voz-molde"
-cd "$W" && rm -f "$HOME/Desktop/voz-molde.zip" && zip -q -r "$HOME/Desktop/voz-molde.zip" voz-molde
-echo "Listo: $(ls voz-molde/*.mp3 | wc -l | tr -d ' ') frases en el Escritorio, voz-molde.zip"
+cd "$W" && rm -f voz-molde.zip && zip -q -r voz-molde.zip voz-molde
+echo "Listo: $(ls voz-molde/*.mp3 | wc -l | tr -d ' ') frases en $W/voz-molde.zip"
