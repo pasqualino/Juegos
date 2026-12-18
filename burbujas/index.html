@@ -112,7 +112,7 @@ Comun.voces('burbujas',WORDS).then(r=>Object.assign(recs,r));
 
 // ---- burbujas ----
 const bubbles=[];let W,H,S;
-function size(){W=innerWidth;H=innerHeight;S=Math.round(Math.min(Math.max(Math.min(W,H)*.27,120),220))}
+function size(){W=innerWidth;H=innerHeight;S=Math.round(Math.min(Math.max(Math.min(W,H)*.3,130),240))}
 size();addEventListener('resize',size);
 let lastCol=-1,lastAni='';
 function spawn(){

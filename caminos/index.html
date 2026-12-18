@@ -135,9 +135,22 @@ const LV_NOTE={1:'Caminos rectos, muy anchos. El animalito sigue al dedo aunque 
  5:'Muchas vueltas (ondas, caracol, zigzag, escalerita). Camino angosto: hay que ir con el dedo por el camino.',
  6:'Caminos largos y difíciles, angostos, casi sin ayuda: si el dedo se sale, el animalito se queda quieto. La guía casi no aparece.'};
 const L=()=>LEVELS[opt.level]||LEVELS[2];
+// ---- pantalla: los caminos se diseñan en 1024x768 y se adaptan a la forma de cada pantalla ----
+// K = px por unidad de diseño. Tablet ~1 (como siempre). En teléfono es más grande que "que entre todo"
+// (raíz cuadrada), así el animalito y el camino no quedan chiquitos; el camino se aplasta un poco en el
+// lado corto y se estira en el largo (con límite, para que las curvas no se deformen). En vertical se gira 90°.
+let V={w:1024,h:768,sx:1,sy:1,rot:false};
+function view(){
+ const vw=innerWidth,vh=innerHeight,rot=vh>vw*1.05;
+ const k=Math.min(1.3,Math.sqrt(Math.min(vw,vh)/768));
+ const w=vw/k,h=vh/k,long=rot?h:w,short=rot?w:h;
+ const sy=Math.min(1.3,short/768),sx=Math.min(long/1024,sy*1.5);
+ V={w,h,sx,sy,rot};scene.setAttribute('viewBox',`0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
+}
+function fit(x,y){const nx=(x-512)*V.sx,ny=(y-384)*V.sy;return V.rot?[V.w/2-ny,V.h/2+nx]:[V.w/2+nx,V.h/2+ny]}
 function sample(f,flip){
  const pts=[];let len=0;const cum=[];
- for(let i=0;i<=400;i++){let [x,y]=f(i/400);if(flip)x=1024-x;
+ for(let i=0;i<=400;i++){let [x,y]=f(i/400);if(flip)x=1024-x;[x,y]=fit(x,y);
   if(pts.length){const p=pts[pts.length-1];len+=Math.hypot(x-p[0],y-p[1])}
   pts.push([x,y]);cum.push(len)}
  return{pts,cum,len};
@@ -181,20 +194,22 @@ Comun.voces('caminos',WORDS).then(r=>Object.assign(recs,r));
 // ---- ronda ----
 const el=(tag,attrs,parent)=>{const n=document.createElementNS(NS,tag);for(const a in attrs)n.setAttribute(a,attrs[a]);parent&&parent.appendChild(n);return n};
 let R=null,lastPath=-1,lastKind='',colorI=0,rounds=0,paused=false,atLevel=0;
-function newRound(){
- scene.innerHTML='';
+function newRound(keep){
+ scene.innerHTML='';view();
  const lv=L(),A=lv.ani,PLACE=lv.place;
+ let pi,kind,flip;
+ if(keep)({pi,kind,flip}=keep);else{
  const pool=PATHS.map((p,i)=>i).filter(i=>lv.pool.includes(PATHS[i].lv));
- let pi;do{pi=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&pi===lastPath);lastPath=pi;
- let kind;do{kind=KINDS[Math.floor(Math.random()*KINDS.length)]}while(kind.k===lastKind);lastKind=kind.k;
- const flip=!PATHS[pi].v&&Math.random()<.5;
+ do{pi=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&pi===lastPath);lastPath=pi;
+ do{kind=KINDS[Math.floor(Math.random()*KINDS.length)]}while(kind.k===lastKind);lastKind=kind.k;
+ flip=!PATHS[pi].v&&Math.random()<.5;}
  const P=sample(PATHS[pi].f,flip);
  const pts=P.pts.map(p=>p.join(',')).join(' ');
  const g=el('g',{class:'fade',opacity:0},scene);
  const roadW=lv.road;
  el('polyline',{points:pts,fill:'none',stroke:'#fff','stroke-width':roadW,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.85},g);
  el('polyline',{points:pts,fill:'none',stroke:'#D9E8D0','stroke-width':8,'stroke-linecap':'round','stroke-dasharray':'2 26',opacity:.9},g);
- const col=TRAIL[colorI++%TRAIL.length];
+ const col=keep?keep.col:TRAIL[colorI++%TRAIL.length];
  const trail=el('polyline',{points:pts,fill:'none',stroke:col,'stroke-width':roadW*.42,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':`0 ${P.len+50}`,opacity:.85},g);
  const end=P.pts[P.pts.length-1];
  const place=el('g',{},g);
@@ -202,11 +217,18 @@ function newRound(){
  const guide=el('circle',{r:30,fill:'#fff',opacity:0,stroke:col,'stroke-width':5,'stroke-opacity':.5},g);
  const ani=el('g',{},g);
  ani.innerHTML=`<g style="transition:transform .35s ease;transform-box:fill-box;transform-origin:center"><image href="${IMG(kind.k)}" x="${-A/2}" y="${-A/2}" width="${A}" height="${A}"/></g>`;
- R={P,kind,trail,place,ani,guide,lv,s:0,max:0,ptr:null,done:false,lastNote:0,idle:performance.now(),guideT:null};
+ R={P,kind,trail,place,ani,guide,lv,pi,flip,col,s:0,max:0,ptr:null,done:false,lastNote:0,idle:performance.now(),guideT:null};
+ if(keep){R.s=keep.s*P.len;R.max=keep.max*P.len;R.lastNote=keep.lastNote;trail.setAttribute('stroke-dasharray',`${R.max} ${P.len+50}`);g.setAttribute('opacity',1)}
  placeAnimal();
+ if(keep)return;
  requestAnimationFrame(()=>requestAnimationFrame(()=>g.setAttribute('opacity',1)));
  setTimeout(()=>{if(R&&!R.done&&!paused)speak(kind.k)},600);
 }
+// al girar la tablet o cambiar el tamaño: mismo camino y mismo animalito, rearmados para la pantalla nueva
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
+ if(!R||R.done||paused){view();return}
+ hideGuide();
+ newRound({pi:R.pi,kind:R.kind,flip:R.flip,col:R.col,s:R.s/R.P.len,max:R.max/R.P.len,lastNote:R.lastNote})},200)});
 function placeAnimal(){const [x,y]=at(R.P,R.s);R.ani.setAttribute('transform',`translate(${x} ${y})`)}
 function toDesign(e){const m=scene.getScreenCTM();if(!m)return[0,0];const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[p.x,p.y]}
 // busca el punto del camino más cercano al dedo, cerca de donde está el animalito

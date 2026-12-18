@@ -11,7 +11,7 @@
 :root{--bg:#EAF4F1;--ink:#3D5A57;--acc:#5E8C86}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:600 18px/1.4 "Nunito",system-ui,sans-serif;touch-action:none;overscroll-behavior:none;transition:background-color .8s}
-#stage{position:fixed;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;padding:90px 40px 40px;transition:opacity .5s}
+#stage{position:fixed;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;padding:72px 24px 24px;transition:opacity .5s}
 #stage.out{opacity:0}
 .o{border:0;background:transparent;padding:0;margin:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;touch-action:none}
 .o svg,.o img{display:block;-webkit-user-drag:none;transition:transform .35s ease;pointer-events:none}
@@ -157,11 +157,22 @@ Comun.voces('contar',WORDS).then(r=>Object.assign(recs,r));
 const stage=$('stage');
 const rnd=n=>Math.floor(Math.random()*n);
 let round=null,lastN=0,lastKind='',rounds=0,bgI=0,busy=false;
+// Elige la grilla (columnas x filas) que deja los objetos más grandes para esta pantalla.
+// Tamaño máximo: la mitad del lado corto (sin pasar de 300 px), para que no se vea exagerado.
+const TOP=()=>Math.round(Math.min(90,Math.max(56,Math.min(innerWidth,innerHeight)*.12)));
 function layout(n){
- const W=innerWidth-80,H=innerHeight-130;
- const cols=n<=5?n:Math.ceil(n/2),rows=n<=5?1:2;
- const s=Math.floor(Math.min(220,W/cols*.78,H/rows*.62));
- return {s,gap:Math.floor(Math.min(64,W/cols*.22)),cols}}
+ const W=innerWidth-48,H=innerHeight-TOP()-24;
+ let best=null;
+ for(let cols=1;cols<=n;cols++){const rows=Math.ceil(n/cols);
+  if(rows>1&&cols*(rows-1)>=n)continue;
+  // cada objeto ocupa s de ancho + espacio, y s + el número de abajo (~.38 s) de alto
+  const s=Math.min(W/cols*.8,H/rows/1.5);
+  if(!best||s>best.s+1)best={s,cols}}
+ const s=Math.floor(Math.min(best.s,Math.min(innerWidth,innerHeight)*.5,300));
+ return {s,gap:Math.floor(Math.min(64,W/best.cols*.2)),cols:best.cols}}
+function place(s,gap,cols){
+ stage.style.gap=`8px ${gap}px`;stage.style.maxWidth='';
+ stage.style.padding=`${TOP()}px ${Math.max(24,(innerWidth-cols*(s+gap))/2)}px 24px`}
 function newRound(){
  const cats=opt.cats.length?opt.cats:['frutas'];
  const all=cats.flatMap(c=>CATS[c].items);
@@ -172,8 +183,7 @@ function newRound(){
  round={it,n,col,count:0,done:false};
  bgI=(bgI+1)%BGS.length;document.body.style.setProperty('--bg',BGS[bgI][0]);document.body.style.setProperty('--ink',BGS[bgI][1]);
  const {s,gap,cols}=layout(n);
- stage.style.gap=`8px ${gap}px`;stage.style.maxWidth='';
- stage.style.padding=`90px ${Math.max(40,(innerWidth-cols*(s+gap))/2)}px 40px`;
+ place(s,gap,cols);
  stage.innerHTML='';
  const html=DRAW[it[0]](col);
  for(let i=0;i<n;i++){
@@ -214,7 +224,7 @@ function unlock(){
 }
 $('go').addEventListener('click',()=>{unlock();$('start').remove();Comun.empezar();newRound()});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!round||round.done)return;const {s,gap,cols}=layout(round.n);
- stage.style.gap=`8px ${gap}px`;stage.style.padding=`90px ${Math.max(40,(innerWidth-cols*(s+gap))/2)}px 40px`;
+ place(s,gap,cols);
  stage.querySelectorAll('.o').forEach(o=>{o.firstChild.setAttribute('width',s);o.firstChild.setAttribute('height',s);o.querySelector('.n').style.fontSize=Math.round(s*.5)+'px'})},200)});
 
 // ---- menú de padres: engranaje de la esquina (comun.js) ----

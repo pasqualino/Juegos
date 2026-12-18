@@ -43,10 +43,15 @@ const MENU=Comun.JUEGOS.map(j=>({href:j.id+'/',nombre:j.nombre,color:j.color,id:
 const POR_PAGINA=6;
 const pages=document.getElementById('pages'),dots=document.getElementById('dots');
 function armar(){
- const n=Math.min(MENU.length,POR_PAGINA),cols=n<=4?2:3,rows=Math.ceil(n/cols);
- // tamaño de tarjeta: lo más grande que entre en la pantalla
- const W=innerWidth-80,H=innerHeight-120,gap=Math.min(48,W*.04);
- const c=Math.floor(Math.min((W-gap*1.4*(cols-1))/cols,(H-gap*(rows-1))/rows/(1/1.13+.16),cols===2?330:280));
+ const n=Math.min(MENU.length,POR_PAGINA);
+ // tamaño de tarjeta: lo más grande que entre en la pantalla, probando 1, 2, 3... columnas
+ // (en teléfono vertical quedan 2 columnas; en horizontal ancho, 3)
+ const W=innerWidth-48,H=innerHeight-110,gap=Math.min(48,Math.min(innerWidth,innerHeight)*.045);
+ let cols=1,c=0;
+ for(let k=1;k<=n;k++){const r=Math.ceil(n/k);if(r>1&&k*(r-1)>=n)continue;
+  const ck=Math.min((W-gap*1.4*(k-1))/k,(H-gap*(r-1))/r/(1/1.13+.16));
+  if(ck>c+1){c=ck;cols=k}}
+ c=Math.floor(Math.min(c,360));
  document.documentElement.style.setProperty('--c',c+'px');document.documentElement.style.setProperty('--gap',gap+'px');
  pages.innerHTML='';
  for(let p=0;p*POR_PAGINA<MENU.length;p++){
@@ -59,7 +64,7 @@ function armar(){
    a.addEventListener('pointerdown',()=>a.classList.add('on'));
    pg.appendChild(a)}
   // que cada fila quede con `cols` tarjetas
-  pg.style.padding=`70px ${Math.max(40,(innerWidth-cols*c-(cols-1)*gap*1.4)/2)}px 50px`;
+  pg.style.padding=`70px ${Math.max(24,(innerWidth-cols*c-(cols-1)*gap*1.4)/2)}px 40px`;
   pages.appendChild(pg)}
  const np=pages.children.length;
  dots.innerHTML=np>1?Array.from({length:np},(_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):'';
