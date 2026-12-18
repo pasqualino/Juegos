@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #stage{position:fixed;inset:0}
 .b{position:absolute;left:0;top:0;border-radius:50%;display:grid;place-items:center;will-change:transform;background:var(--c);opacity:.88;box-shadow:inset 0 0 0 4px rgba(255,255,255,.45)}
 .b::before{content:"";position:absolute;left:18%;top:14%;width:28%;height:20%;border-radius:50%;background:#fff;opacity:.35;transform:rotate(-30deg)}
-.b svg{width:62%;height:62%;pointer-events:none}
+.b svg,.b img{width:62%;height:62%;pointer-events:none;-webkit-user-drag:none}
 .b.pop{transition:transform .3s ease-out,opacity .3s ease-out;opacity:0}
 .d{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--c);opacity:.8;transition:transform .6s ease-out,opacity .6s ease-out;pointer-events:none}
 #start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:var(--bg)}
@@ -77,23 +77,9 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
 {
 const COLORS=[
  {k:'rojo',c:'#E7766A'},{k:'azul',c:'#7FB7D9'},{k:'amarillo',c:'#F6D27A'},{k:'verde',c:'#9CCB86'}];
-// animalitos: caras planas en SVG (paleta común, sin contorno negro)
-const E='#3F4A66';
-const eyes=(y=52,dx=12)=>`<circle cx="${50-dx}" cy="${y}" r="4.5" fill="${E}"/><circle cx="${50+dx}" cy="${y}" r="4.5" fill="${E}"/>`;
-const shine='<ellipse cx="38" cy="36" rx="9" ry="5" fill="#fff" opacity=".35"/>';
-const face=(head,inner)=>`<svg viewBox="0 0 100 100">${head}${inner}${shine}</svg>`;
-const ANIMALS={
- perro:face(`<ellipse cx="24" cy="50" rx="11" ry="22" fill="#7A5233"/><ellipse cx="76" cy="50" rx="11" ry="22" fill="#7A5233"/><circle cx="50" cy="55" r="30" fill="#F2A65A"/>`,eyes()+`<ellipse cx="50" cy="66" rx="7" ry="5" fill="${E}"/>`),
- gato:face(`<path d="M24 40 L28 14 L46 32Z M76 40 L72 14 L54 32Z" fill="#B9A3E3"/><circle cx="50" cy="55" r="30" fill="#B9A3E3"/>`,eyes()+`<path d="M46 63h8l-4 5z" fill="#E58FA6"/>`),
- conejo:face(`<ellipse cx="38" cy="22" rx="8" ry="20" fill="#fff"/><ellipse cx="62" cy="22" rx="8" ry="20" fill="#fff"/><ellipse cx="38" cy="22" rx="4" ry="14" fill="#E58FA6"/><ellipse cx="62" cy="22" rx="4" ry="14" fill="#E58FA6"/><circle cx="50" cy="60" r="28" fill="#fff"/>`,eyes(58)+`<circle cx="50" cy="70" r="4" fill="#E58FA6"/>`),
- oso:face(`<circle cx="27" cy="32" r="11" fill="#7A5233"/><circle cx="73" cy="32" r="11" fill="#7A5233"/><circle cx="50" cy="55" r="30" fill="#7A5233"/><ellipse cx="50" cy="66" rx="13" ry="10" fill="#F2A65A"/>`,eyes(50)+`<ellipse cx="50" cy="63" rx="5" ry="4" fill="${E}"/>`),
- pollito:face(`<circle cx="50" cy="55" r="30" fill="#F6D27A"/><path d="M46 26q4-10 8 0" fill="#F6D27A"/>`,eyes(50)+`<path d="M42 60h16l-8 9z" fill="#F2A65A"/>`),
- pez:face(`<path d="M78 50 L96 34 L96 66Z" fill="#F2A65A"/><ellipse cx="50" cy="50" rx="34" ry="24" fill="#F2A65A"/>`,`<circle cx="34" cy="46" r="5" fill="${E}"/>`),
- rana:face(`<circle cx="32" cy="34" r="12" fill="#86B872"/><circle cx="68" cy="34" r="12" fill="#86B872"/><ellipse cx="50" cy="58" rx="34" ry="26" fill="#86B872"/>`,`<circle cx="32" cy="34" r="5" fill="${E}"/><circle cx="68" cy="34" r="5" fill="${E}"/><path d="M34 64q16 12 32 0" stroke="${E}" stroke-width="4" fill="none" stroke-linecap="round"/>`),
- leon:face(`<circle cx="50" cy="52" r="40" fill="#F2A65A"/><circle cx="50" cy="55" r="27" fill="#F6D27A"/>`,eyes()+`<ellipse cx="50" cy="65" rx="6" ry="4" fill="#7A5233"/>`),
- tortuga:face(`<ellipse cx="50" cy="60" rx="34" ry="22" fill="#86B872"/><circle cx="50" cy="30" r="14" fill="#9CCB86"/>`,`<circle cx="45" cy="28" r="3.5" fill="${E}"/><circle cx="55" cy="28" r="3.5" fill="${E}"/><path d="M34 60h32M50 44v32" stroke="#9CCB86" stroke-width="4"/>`),
- elefante:face(`<ellipse cx="22" cy="50" rx="16" ry="20" fill="#B9A3E3"/><ellipse cx="78" cy="50" rx="16" ry="20" fill="#B9A3E3"/><circle cx="50" cy="48" r="26" fill="#C9B9EA"/><path d="M44 60 q0 26 10 26 q4 0 4-6 q-6 0-6-20z" fill="#C9B9EA"/>`,eyes(44,11))
-};
+// animalitos: Microsoft Fluent Emoji (licencia MIT), en ../img/
+const ANIMALS={};
+['perro','gato','conejo','oso','pollito','pez2','rana','leon','tortuga','elefante'].forEach(k=>ANIMALS[k]=`<img src="../img/${k}.svg" alt="" draggable="false">`);
 const ANIMAL_KEYS=Object.keys(ANIMALS);
 const MAX=4,RISE=13;
 const $=i=>document.getElementById(i);

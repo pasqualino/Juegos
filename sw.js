@@ -1,10 +1,11 @@
 // Guarda la app entera para que funcione sin internet.
 // Al publicar cambios, subir VERSION para que las tablets bajen lo nuevo.
-const VERSION = 'juegos-v1';
+const VERSION = 'juegos-v2';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'contar/', 'contar/index.html',
   'burbujas/', 'burbujas/index.html',
+  'img/conejo.svg', 'img/dino1.svg', 'img/dino2.svg', 'img/elefante.svg', 'img/frutilla.svg', 'img/gato.svg', 'img/globo.svg', 'img/leon.svg', 'img/manzana.svg', 'img/naranja.svg', 'img/oso.svg', 'img/pera.svg', 'img/perro.svg', 'img/pez1.svg', 'img/pez2.svg', 'img/pollito.svg', 'img/rana.svg', 'img/tortuga.svg',
   'fonts/fonts.css', 'fonts/baloo2.woff2', 'fonts/nunito.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'
 ];
