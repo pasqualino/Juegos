@@ -1,12 +1,12 @@
 // Guarda la app entera para que funcione sin internet.
 // Al publicar cambios, subir VERSION para que las tablets bajen lo nuevo.
-const VERSION = 'juegos-v6';
+const VERSION = 'juegos-v7';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'anim.js', 'fondo.css',
   'contar/', 'contar/index.html',
   'burbujas/', 'burbujas/index.html',
   'caminos/', 'caminos/index.html',
-  'img/casa.svg', 'img/conejo.svg', 'img/dino1.svg', 'img/dino2.svg', 'img/elefante.svg', 'img/frutilla.svg', 'img/gato.svg', 'img/globo.svg', 'img/laguna.svg', 'img/leon.svg', 'img/manzana.svg', 'img/naranja.svg', 'img/nido.svg', 'img/oso.svg', 'img/pera.svg', 'img/perro.svg', 'img/pez1.svg', 'img/pez2.svg', 'img/pollito.svg', 'img/rana.svg', 'img/tortuga.svg', 'img/zanahoria.svg',
+  'img/casa.svg', 'img/conejo.svg', 'img/dino1.svg', 'img/dino2.svg', 'img/elefante.svg', 'img/frutilla.svg', 'img/gato.svg', 'img/globo.svg', 'img/agua.svg', 'img/leon.svg', 'img/manzana.svg', 'img/naranja.svg', 'img/nido.svg', 'img/oso.svg', 'img/pera.svg', 'img/perro.svg', 'img/pez1.svg', 'img/pez2.svg', 'img/pollito.svg', 'img/rana.svg', 'img/tortuga.svg', 'img/zanahoria.svg',
   'vestir/', 'vestir/index.html',
   'img/osito.svg', 'img/sombrero.svg', 'img/gorra.svg', 'img/galera.svg', 'img/corona.svg', 'img/lentes.svg', 'img/antiparras.svg', 'img/salvavidas.svg', 'img/helado.svg', 'img/paraguas.svg', 'img/guantes.svg', 'img/chocolate.svg', 'img/mono.svg', 'img/balde.svg', 'img/sol.svg', 'img/nube-lluvia.svg', 'img/nube.svg', 'img/copo.svg', 'img/muneco-nieve.svg', 'img/sombrilla.svg', 'img/gota.svg',
   'fonts/fonts.css', 'fonts/baloo2.woff2', 'fonts/nunito.woff2',

@@ -21,7 +21,6 @@ main{position:fixed;inset:0;display:grid;grid-template-columns:repeat(2,auto);pl
 a{display:block;width:min(34vmin,240px);aspect-ratio:1;border-radius:50%;background:#fff;opacity:.98;transition:transform .35s ease;touch-action:manipulation}
 a:active,a.on{transform:scale(1.07)}
 a svg{width:100%;height:100%;display:block;pointer-events:none}
-a img{width:70%;height:70%;margin:15%;display:block;pointer-events:none}
 @media(prefers-reduced-motion:reduce){a{transition:none}}
 :focus-visible{outline:3px solid #5E8C86;outline-offset:6px}
 </style>
@@ -30,7 +29,7 @@ a img{width:70%;height:70%;margin:15%;display:block;pointer-events:none}
 <main>
  <a href="contar/" aria-label="Contamos juntos"><svg viewBox="0 0 100 100" aria-hidden="true">
   <image href="img/manzana.svg" x="18" y="18" width="60" height="60"/>
-  <circle cx="70" cy="68" r="12" fill="#5E8C86"/><text x="70" y="73.5" text-anchor="middle" font-family="'Baloo 2',system-ui,sans-serif" font-weight="800" font-size="16" fill="#fff">1</text>
+  <text x="72" y="82" text-anchor="middle" font-family="'Baloo 2',system-ui,sans-serif" font-weight="800" font-size="36" fill="#E7766A" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill">1</text>
  </svg></a>
  <a href="burbujas/" aria-label="Burbujas"><svg viewBox="0 0 100 100" aria-hidden="true">
   <circle cx="52" cy="54" r="26" fill="#7FB7D9" opacity=".88"/><circle cx="52" cy="54" r="24" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><ellipse cx="42" cy="42" rx="7" ry="4.5" fill="#fff" opacity=".35" transform="rotate(-30 42 42)"/>
@@ -43,7 +42,9 @@ a img{width:70%;height:70%;margin:15%;display:block;pointer-events:none}
   <image href="img/casa.svg" x="62" y="46" width="28" height="28"/>
   <image href="img/perro.svg" x="9" y="52" width="26" height="26"/>
  </svg></a>
- <a href="vestir/" aria-label="Vestimos al osito"><img src="img/osito.svg" alt=""></a>
+ <a href="vestir/" aria-label="Vestimos al osito"><svg viewBox="0 0 100 100" aria-hidden="true">
+  <image href="img/osito.svg" x="15" y="15" width="70" height="70"/>
+ </svg></a>
 </main>
 <script>
 document.querySelectorAll('a').forEach(a=>a.addEventListener('pointerdown',()=>a.classList.add('on')));

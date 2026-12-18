@@ -25,11 +25,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #win .big{font-size:min(46vmin,320px);transform:scale(.85);transition:transform .6s ease}
 #win.on .big{transform:scale(1)}
 #win .ph{font:600 clamp(30px,5.5vmin,52px) "Baloo 2",system-ui,sans-serif}
-@media(prefers-reduced-motion:reduce){.o svg,.o img,.o .n,#win .big,#stage,#win{transition:none}#go{animation:none}}
+@media(prefers-reduced-motion:reduce){.o svg,.o img,.o .n,#win .big,#stage,#win{transition:none}}
 #start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:var(--bg)}
-#go{width:min(48vmin,300px);aspect-ratio:1;border:0;background:transparent;cursor:pointer;animation:breathe 3.5s ease-in-out infinite;padding:0}
-#go svg,#go img{width:100%;height:100%}
-@keyframes breathe{50%{transform:scale(1.05)}}
+#go{width:min(48vmin,300px);aspect-ratio:1;border:0;padding:0;border-radius:50%;cursor:pointer;background:#fff;display:block}
+#go svg{width:100%;height:100%;display:block;pointer-events:none}
 #gear{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;width:64px;height:64px;z-index:4;display:grid;place-items:center;opacity:.35;touch-action:none}
 #gear svg{width:30px;height:30px}
 #ring{position:absolute;inset:4px;border-radius:50%;opacity:0;background:conic-gradient(rgba(61,90,87,.5) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 24px,#000 25px);mask:radial-gradient(circle,transparent 24px,#000 25px)}
@@ -72,8 +71,11 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
 <body>
 <div id="stage"></div>
 <div id="win"><div><div class="big num" id="bigN"></div><div class="ph" id="phrase"></div></div></div>
-<div id="rest"><div><svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="#F6D27A"/><g stroke="#F6D27A" stroke-width="10" stroke-linecap="round"><line x1="178" y1="100" x2="194" y2="100"/><line x1="155" y1="155" x2="166" y2="166"/><line x1="100" y1="178" x2="100" y2="194"/><line x1="45" y1="155" x2="34" y2="166"/><line x1="22" y1="100" x2="6" y2="100"/><line x1="45" y1="45" x2="34" y2="34"/><line x1="100" y1="22" x2="100" y2="6"/><line x1="155" y1="45" x2="166" y2="34"/></g><circle cx="80" cy="92" r="5" fill="#4A3D5C"/><circle cx="120" cy="92" r="5" fill="#4A3D5C"/><path d="M82 116q18 14 36 0" stroke="#4A3D5C" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="78" cy="70" rx="16" ry="10" fill="#fff" opacity=".35"/></svg><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
-<div id="start"><button id="go" aria-label="Empezar"></button></div>
+<div id="rest"><div><img src="../img/sol.svg" alt="" width="200" height="200" style="display:block;margin:0 auto"><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
+<div id="start"><button id="go" aria-label="Empezar"><svg viewBox="0 0 100 100" aria-hidden="true">
+  <image href="../img/manzana.svg" x="18" y="18" width="60" height="60"/>
+  <text x="72" y="82" text-anchor="middle" font-family="'Baloo 2',system-ui,sans-serif" font-weight="800" font-size="36" fill="#E7766A" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke fill">1</text>
+ </svg></button></div>
 <div id="gear" aria-label="Ajustes (mantener apretado)"><div id="ring"></div><svg viewBox="0 0 24 24" fill="none" stroke="#3D5A57" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></div>
 <div id="menu"><div class="in">
  <h1>Ajustes para papá y mamá</h1>
@@ -124,7 +126,6 @@ const LEVEL={1:[1,3],2:[2,5],3:[3,10]};
 let opt={level:1,cats:['frutas','dinosaurios','globos','animales','peces'],plop:true,rest:10};
 try{Object.assign(opt,JSON.parse(localStorage.getItem('contar.opt')||'{}'))}catch(e){}
 const saveOpt=()=>{try{localStorage.setItem('contar.opt',JSON.stringify(opt))}catch(e){}};
-$('go').innerHTML=DRAW.manzana();
 
 // ---- palabras grabables ----
 const WORDS=[{k:'contamos',say:'¿Contamos?',g:'Frases'},...NUM.slice(1).map((w,i)=>({k:'n'+(i+1),say:w,g:'Números'})),
@@ -253,7 +254,7 @@ function unlock(){
 $('go').addEventListener('click',()=>{unlock();$('start').remove();newRound()});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!round||round.done)return;const {s,gap,cols}=layout(round.n);
  stage.style.gap=`8px ${gap}px`;stage.style.padding=`90px ${Math.max(40,(innerWidth-cols*(s+gap))/2)}px 40px`;
- stage.querySelectorAll('.o').forEach(o=>{o.firstChild.setAttribute('width',s);o.firstChild.setAttribute('height',s);const n=o.querySelector('.n');n.style.width=n.style.height=Math.round(s*.34)+'px';n.style.fontSize=Math.round(s*.22)+'px'})},200)});
+ stage.querySelectorAll('.o').forEach(o=>{o.firstChild.setAttribute('width',s);o.firstChild.setAttribute('height',s);o.querySelector('.n').style.fontSize=Math.round(s*.5)+'px'})},200)});
 
 // ---- menú de padres: mantener apretado el engranaje 3 s ----
 let holdT,holdStart;
@@ -274,6 +275,7 @@ $('optRest').onchange=e=>{opt.rest=+e.target.value;saveOpt()};
 $('back').addEventListener('click',()=>{if(recState)toggleRec();$('menu').classList.remove('on');$('rest').classList.remove('on');$('win').classList.remove('on');
  rounds=0;if(!$('start'))newRound()});
 loadRecs();
+Calma.respirar($('go'));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 }
