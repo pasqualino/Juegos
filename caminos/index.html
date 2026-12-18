@@ -245,7 +245,7 @@ scene.addEventListener('pointerdown',e=>{
  if(!near){wiggle();return}
  e.preventDefault();R.ptr=e.pointerId;try{scene.setPointerCapture(e.pointerId)}catch(_){}
  hideGuide();R.idle=performance.now();
- R.ani.firstChild.style.transform='scale(1.08)';
+ R.ani.firstChild.style.transform='scale(1.45)'; // más grande mientras lo arrastra, para que el dedo no lo tape
  move(x,y);
 });
 scene.addEventListener('pointermove',e=>{if(!R||e.pointerId!==R.ptr)return;const [x,y]=toDesign(e);move(x,y)});
@@ -264,7 +264,7 @@ function move(x,y){
 function wiggle(){const g=R.ani.firstChild;g.style.transform='scale(1.08)';setTimeout(()=>g.style.transform='',350);R.idle=performance.now()}
 function arrive(){
  R.done=true;R.ptr=null;R.s=R.P.len;R.max=R.P.len;placeAnimal();R.trail.setAttribute('stroke-dasharray',`${R.P.len+50} 0`);
- hideGuide();
+ hideGuide();R.ani.firstChild.style.transform='';
  const [x,y]=at(R.P,R.P.len);
  R.ani.style.transform=`translate(${x}px,${y}px)`;R.ani.getBoundingClientRect();
  R.ani.style.transition='transform .6s ease';
