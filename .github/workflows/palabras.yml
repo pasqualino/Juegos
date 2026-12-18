@@ -1,0 +1,38 @@
+# Mantiene palabras.js igual a las palabras que usa cada juego.
+# Cada vez que algo llega a main, abre los juegos en Chromium, arma la lista de nuevo
+# y, si cambió, la guarda en main y vuelve a publicar la página.
+name: Palabras de los juegos
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: palabras
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar Chromium
+        run: npm install --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
+      - name: Armar palabras.js
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          node herramientas/palabras/generar.js
+      - name: Guardar si cambió
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- palabras.js; then echo "palabras.js ya estaba al día"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add palabras.js
+          git commit -m "palabras.js al día con las palabras de los juegos"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

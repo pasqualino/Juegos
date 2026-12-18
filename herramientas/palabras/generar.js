@@ -1,7 +1,7 @@
 // Arma palabras.js (lista de palabras para grabar de cada juego) abriendo cada juego en Chromium.
 // Uso: desde la raíz del repo, con un servidor en :8765 (python3 -m http.server 8765):
 //   node herramientas/palabras/generar.js
-// Correrlo de nuevo cuando un juego cambie sus palabras (WORDS).
+// No hace falta correrlo a mano: .github/workflows/palabras.yml lo corre en cada cambio de main.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 (async () => {
