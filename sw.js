@@ -1,8 +1,8 @@
 // Guarda la app entera para que funcione sin internet.
 // Al publicar cambios, subir VERSION para que las tablets bajen lo nuevo.
-const VERSION = 'juegos-v2';
+const VERSION = 'juegos-v3';
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest',
+  './', 'index.html', 'manifest.webmanifest', 'anim.js',
   'contar/', 'contar/index.html',
   'burbujas/', 'burbujas/index.html',
   'img/conejo.svg', 'img/dino1.svg', 'img/dino2.svg', 'img/elefante.svg', 'img/frutilla.svg', 'img/gato.svg', 'img/globo.svg', 'img/leon.svg', 'img/manzana.svg', 'img/naranja.svg', 'img/oso.svg', 'img/pera.svg', 'img/perro.svg', 'img/pez1.svg', 'img/pez2.svg', 'img/pollito.svg', 'img/rana.svg', 'img/tortuga.svg',

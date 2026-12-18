@@ -87,6 +87,7 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
  <div id="voices"></div>
  <p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><button class="btn main" id="back">Volver al juego</button><a class="btn" href="../" style="text-decoration:none">Elegir otro juego</a></p>
 </div></div>
+<script src="../anim.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -215,14 +216,15 @@ function newRound(){
   o.addEventListener('pointerdown',e=>{e.preventDefault();tap(o)});
   stage.appendChild(o)}
  stage.classList.remove('out');
+ const objs=stage.querySelectorAll('.o');Calma.entrar(objs);Calma.respirar(objs);
  const art=it[3]==='f'?'las':'los';
  setTimeout(()=>{if(round&&!round.count)say([{k:'contamos',t:'¿Contamos'},{k:'p:'+it[1],t:it[2]}],`¿Contamos ${art} ${it[2]}?`)},500);
 }
 function tap(o){
  if(!round||round.done||o.classList.contains('on'))return;
  round.count++;o.classList.add('on');o.querySelector('.n').textContent=round.count;
- plop();say([{k:'n'+round.count,t:NUM[round.count]}]);
- if(round.count===round.n){round.done=true;setTimeout(celebrate,900)}
+ plop();say([{k:'n'+round.count,t:NUM[round.count]}]);Calma.contento(o.firstChild);
+ if(round.count===round.n){round.done=true;setTimeout(()=>Calma.ola(stage.querySelectorAll('.o'),{paso:Math.min(120,700/round.n)}),350);setTimeout(celebrate,1300)}
 }
 function celebrate(){
  const {it,n,col}=round;
