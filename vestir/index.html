@@ -36,12 +36,9 @@ img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 @keyframes hint{50%{transform:scale(1.1)}}
 .fly{position:fixed;z-index:3;pointer-events:none;transform-origin:center}
 #start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:#EEF1FA}
-#go{width:min(48vmin,300px);aspect-ratio:1;border:0;padding:0;border-radius:50%;cursor:pointer;background:#fff;display:block}
+#go{position:relative;width:min(48vmin,300px);aspect-ratio:1;border:0;padding:0;border-radius:50%;cursor:pointer;background:#fff;display:block}
 #go svg{width:100%;height:100%;display:block;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.slot.hint{animation:none}.fall{display:none}}
-#gear{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;width:64px;height:64px;z-index:4;display:grid;place-items:center;opacity:.35;touch-action:none}
-#gear svg{width:30px;height:30px}
-#ring{position:absolute;inset:4px;border-radius:50%;opacity:0;background:conic-gradient(rgba(63,74,102,.45) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 24px,#000 25px);mask:radial-gradient(circle,transparent 24px,#000 25px)}
 #rest{position:fixed;inset:0;z-index:3;display:none;place-items:center;background:#F3ECF7;color:#4A3D5C;text-align:center}
 #rest.on{display:grid}
 #rest h2{font:800 clamp(34px,6vmin,56px) "Baloo 2",system-ui,sans-serif;margin:20px 0 0}
@@ -75,25 +72,18 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
  <div id="tray"></div>
 </div>
 <div id="rest"><div><img src="../img/sol.svg" alt="" width="200" height="200" style="display:block;margin:0 auto"><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
-<div id="start"><button id="go" aria-label="Empezar"><svg viewBox="0 0 100 100" aria-hidden="true">
-  <image href="../img/osito.svg" x="15" y="15" width="70" height="70"/>
- </svg></button></div>
-<div id="gear" aria-label="Ajustes (mantener apretado)"><div id="ring"></div><svg viewBox="0 0 24 24" fill="none" stroke="#3F4A66" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></div>
+<div id="start"><button id="go" aria-label="Empezar"></button></div>
 <div id="menu"><div class="in">
- <h1>Ajustes para papá y mamá</h1>
- <p class="note">Para abrir: mantener apretado el engranaje de arriba a la derecha 3 segundos.</p>
+ <h1>Ajustes de Vestimos al osito</h1>
+ <p class="note">Sonidos, descanso y voces de la familia están en los Ajustes del menú principal (engranaje de arriba a la derecha, mantener apretado).</p>
  <h2 class="s">Juego</h2>
  <p class="note">La nena viste al osito según el lugar (playa, lluvia, nieve). Puede tocar o arrastrar cada cosa. Todo vale: si le pone otra cosa, también está bien. Tocar algo que el osito tiene puesto se lo saca. Cuando termina de vestirlo y deja de tocar un ratito, cambia de lugar solo.</p>
  <div id="optScenes"></div>
  <label class="t">Cambiar de lugar solo al terminar (si está apagado, se queda en el mismo lugar) <input type="checkbox" id="optAuto"></label>
  <label class="t">Decir el nombre de cada cosa <input type="checkbox" id="optVoice"></label>
- <label class="t">Sonidos suaves <input type="checkbox" id="optSounds"></label>
- <label class="t">Descanso después de <select id="optRest"><option value="0">Nunca</option><option value="4">4 lugares</option><option value="6">6 lugares</option><option value="9">9 lugares</option></select></label>
- <h2 class="s">Voces de la familia</h2>
- <p class="note">Graben cada frase con su voz. Lo que falte lo dice la voz del dispositivo. Si "Grabar" no funciona en este dispositivo, graben con la app de notas de voz y usen "Elegir audio".</p>
- <div id="voices"></div>
  <p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><button class="btn main" id="back">Volver al juego</button><a class="btn" href="../" style="text-decoration:none">Elegir otro juego</a></p>
 </div></div>
+<script src="../comun.js"></script>
 <script src="../anim.js"></script>
 <script>
 {
@@ -136,7 +126,7 @@ const SCENES={
 const EXTRA=['corona','mono','lentes','gorra','sombrero','antiparras','helado'];
 
 // ---- opciones ----
-let opt={scenes:{playa:true,lluvia:true,nieve:true},auto:true,voice:true,sounds:true,rest:6};
+let opt={scenes:{playa:true,lluvia:true,nieve:true},auto:true,voice:true};
 try{const s=JSON.parse(localStorage.getItem('vestir.opt')||'{}');Object.assign(opt,s);opt.scenes=Object.assign({playa:true,lluvia:true,nieve:true},s.scenes||{})}catch(e){}
 const saveOpt=()=>{try{localStorage.setItem('vestir.opt',JSON.stringify(opt))}catch(e){}};
 
@@ -148,12 +138,12 @@ addEventListener('resize',fit);fit();
 // ---- audio ----
 let ac;
 function tone(freq,when,dur,vol,type='sine'){
- if(!ac||!opt.sounds)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+ if(!ac||!Comun.opt.sonidos)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
  o.type=type;o.frequency.setValueAtTime(freq,t);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dur);
  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);
 }
-function plop(){if(!ac||!opt.sounds)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+function plop(){if(!ac||!Comun.opt.sonidos)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
  o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(260,t+.12);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.18);
  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)}
@@ -163,10 +153,10 @@ function pickVoice(){const v=speechSynthesis.getVoices();
  esVoice=v.find(x=>/es[-_]AR/i.test(x.lang))||v.find(x=>/es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 const WORDS=[
- ...Object.entries(SCENES).flatMap(([k,s])=>[{k:'s_'+k,say:s.say,icon:s.icon},{k:'d_'+k,say:s.done,icon:s.icon}]),
- {k:'que',say:'¿Qué se pone el osito?',icon:'osito'},
- ...Object.entries(ITEMS).map(([k,it])=>({k,say:it.say,icon:k})),
- {k:'descanso',say:'¡Muy bien! ¿Descansamos?',icon:'sol'}];
+ ...Object.entries(SCENES).flatMap(([k,s])=>[{k:'s_'+k,say:s.say,img:s.icon},{k:'d_'+k,say:s.done,img:s.icon}]),
+ {k:'que',say:'¿Qué se pone el osito?',img:'osito'},
+ ...Object.entries(ITEMS).map(([k,it])=>({k,say:it.say,img:k})),
+ {k:'descanso',say:'¡Muy bien! ¿Descansamos?',img:'sol'}];
 const recs={};
 let current=null;
 function speak(word,force){
@@ -178,41 +168,12 @@ function speak(word,force){
  u.rate=.85;u.pitch=1.1;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u);
 }
 
-// ---- voces de la familia (IndexedDB) ----
-let db;
-function openDB(){return new Promise(r=>{try{const q=indexedDB.open('vestir',1);q.onupgradeneeded=()=>q.result.createObjectStore('rec');q.onsuccess=()=>r(db=q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
-const store=m=>db.transaction('rec',m).objectStore('rec');
-async function loadRecs(){await openDB();if(!db)return;for(const w of WORDS){await new Promise(r=>{try{const q=store('readonly').get(w.k);q.onsuccess=()=>{if(q.result)recs[w.k]=URL.createObjectURL(q.result);r()};q.onerror=r}catch(e){r()}})}renderVoices()}
-function setRec(k,blob){if(recs[k])URL.revokeObjectURL(recs[k]);delete recs[k];if(blob)recs[k]=URL.createObjectURL(blob);
- if(db){try{blob?store('readwrite').put(blob,k):store('readwrite').delete(k)}catch(e){}}renderVoices()}
-let recState=null;
-function renderVoices(){
- $('voices').innerHTML=WORDS.map(w=>`<div class="row"><b><img src="${IMG(w.icon)}" alt="">${w.say}</b>
- <span class="st ${recs[w.k]?'ok':''}">${recs[w.k]?'Grabado':'Falta'}</span>
- <button class="btn rec" data-r="${w.k}">${recState?.k===w.k?'Detener':'Grabar'}</button>
- <button class="btn" data-t="${w.k}">Escuchar</button>
- <label class="btn">Elegir audio<input type="file" accept="audio/*" data-f="${w.k}"></label>
- ${recs[w.k]?`<button class="btn" data-x="${w.k}">Borrar</button>`:''}</div>`).join('');
-}
-async function toggleRec(k){
- if(recState){const s=recState;recState=null;s.mr.stop();return}
- try{
-  const st=await navigator.mediaDevices.getUserMedia({audio:true});
-  const mr=new MediaRecorder(st),chunks=[];
-  mr.ondataavailable=e=>chunks.push(e.data);
-  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());setRec(k,new Blob(chunks,{type:mr.mimeType||'audio/mp4'}))};
-  recState={k,mr};mr.start();renderVoices();
- }catch(e){$('recmsg')||$('voices').insertAdjacentHTML('beforebegin','<p class="note" id="recmsg">Este dispositivo no deja grabar desde acá. Usen "Elegir audio" con una grabación de notas de voz.</p>')}
-}
-$('voices').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.r)toggleRec(b.dataset.r);
- if(b.dataset.t){unlock();speak(b.dataset.t,true)}
- if(b.dataset.x)setRec(b.dataset.x,null)});
-$('voices').addEventListener('change',e=>{const f=e.target.files?.[0];if(f&&e.target.dataset.f)setRec(e.target.dataset.f,f)});
+// ---- voces de la familia (se graban en Ajustes del menú principal) ----
+Comun.voces('vestir',WORDS).then(r=>Object.assign(recs,r));
 
 // ---- juego ----
 const BEAR=430,BK=BEAR/640;
-let S=null,sceneKey=null,worn={},trayKeys=[],played=0,paused=false,idleT=0,hinted=0,doneT=null,busy=false;
+let S=null,sceneKey=null,worn={},trayKeys=[],paused=false,idleT=0,hinted=0,doneT=null,busy=false;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const activeScenes=()=>{const a=Object.keys(SCENES).filter(k=>opt.scenes[k]);return a.length?a:['playa']};
 const nextKey=()=>{const a=activeScenes();return a[(a.indexOf(sceneKey)+1)%a.length]};
@@ -296,8 +257,8 @@ function takeOff(k,quiet){
  if(!S.goal.every(g=>worn[g])){clearTimeout(doneT);doneT=null}
  if(!quiet)plop();
 }
-function advance(){if(busy)return;played++;
- if(opt.rest>0&&played>=opt.rest){rest();return}
+function advance(){if(busy)return;
+ if(Comun.descansar()){rest();return}
  setScene(nextKey())}
 
 // ---- tocar y arrastrar ----
@@ -356,30 +317,22 @@ function unlock(){
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
  try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
 }
-$('go').addEventListener('click',()=>{unlock();$('start').remove();setScene(activeScenes()[0],true)});
+$('go').addEventListener('click',()=>{unlock();$('start').remove();Comun.empezar();setScene(activeScenes()[0],true)});
 
-// ---- menú de padres: mantener apretado el engranaje 3 s ----
-let holdT,holdStart;
-function holdTick(){const p=(performance.now()-holdStart)/3000;$('ring').style.setProperty('--p',Math.min(p,1));$('ring').style.opacity=p>.1?1:0;
- if(p>=1){holdEnd();openMenu()}else holdT=requestAnimationFrame(holdTick)}
-function holdEnd(){cancelAnimationFrame(holdT);$('ring').style.opacity=0}
-$('gear').addEventListener('pointerdown',e=>{e.preventDefault();holdStart=performance.now();holdT=requestAnimationFrame(holdTick)});
-for(const ev of['pointerup','pointercancel','pointerleave'])$('gear').addEventListener(ev,holdEnd);
+// ---- menú de padres: engranaje de la esquina (comun.js) ----
 const NAMES={playa:'Playa',lluvia:'Lluvia',nieve:'Nieve'};
 function openMenu(){paused=true;clearTimeout(doneT);doneT=null;
  $('optScenes').innerHTML=Object.keys(SCENES).map(k=>`<label class="t"><span><img src="${IMG(SCENES[k].icon)}" alt="">${NAMES[k]}</span><input type="checkbox" data-s="${k}" ${opt.scenes[k]?'checked':''}></label>`).join('');
- $('optAuto').checked=opt.auto;$('optVoice').checked=opt.voice;$('optSounds').checked=opt.sounds;$('optRest').value=String(opt.rest);
- renderVoices();$('menu').classList.add('on')}
+ $('optAuto').checked=opt.auto;$('optVoice').checked=opt.voice;
+ $('menu').classList.add('on')}
 $('optScenes').addEventListener('change',e=>{const k=e.target.dataset.s;if(!k)return;opt.scenes[k]=e.target.checked;
  if(!activeScenes().some(s=>opt.scenes[s])){opt.scenes[k]=true;e.target.checked=true}saveOpt()});
-$('back').addEventListener('click',()=>{if(recState)toggleRec();$('menu').classList.remove('on');$('rest').classList.remove('on');paused=false;played=0;
+$('back').addEventListener('click',()=>{Comun.empezar();$('menu').classList.remove('on');$('rest').classList.remove('on');paused=false;
  if($('start'))return;const a=activeScenes();setScene(a.includes(sceneKey)?sceneKey:a[0])});
 $('optAuto').onchange=e=>{opt.auto=e.target.checked;saveOpt()};
 $('optVoice').onchange=e=>{opt.voice=e.target.checked;saveOpt()};
-$('optSounds').onchange=e=>{opt.sounds=e.target.checked;saveOpt()};
-$('optRest').onchange=e=>{opt.rest=+e.target.value;saveOpt()};
-renderVoices();loadRecs();
-Calma.respirar($('go'));
+Comun.esquina({juego:'vestir',ajustes:openMenu,seguir:()=>{if($('rest').classList.contains('on'))$('back').click()}});
+Comun.icono($('go'),'vestir','16%');Calma.respirar($('go'));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 }
