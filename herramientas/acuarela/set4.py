@@ -25,7 +25,11 @@ libro=[('path','d="M150 96 C120 76 70 74 34 86 L34 244 C70 232 120 234 150 254Z"
 lupa=[('path','d="M188 196 L262 270" stroke="#A9714A" stroke-width="30" stroke-linecap="round"','none','n'),('path','d="M188 196 L262 270"','none','l'),
       ('circle','cx="126" cy="132" r="92"','#6B7386',''),('circle','cx="126" cy="132" r="72"','#DDEEF5',''),
       ('ellipse','cx="96" cy="104" rx="14" ry="26" transform="rotate(40 96 104)"','#fff','nh')]
-SET4=dict(pelota=pelota,auto=auto,libro=libro,lupa=lupa)
+# árbol (botón del jardín)
+arbol=[('rect','x="132" y="150" width="36" height="130" rx="10"','#A9714A',''),('path','d="M40 280 C90 266 210 266 260 280 L260 290 L40 290Z"','#9CCB86','n'),
+       ('circle','cx="150" cy="96" r="70"','#86B872',''),('circle','cx="92" cy="144" r="52"','#9CCB86',''),('circle','cx="208" cy="140" r="54"','#93C27C',''),
+       ('circle','cx="120" cy="80" r="8"','#E0675B','n'),('circle','cx="196" cy="124" r="8"','#E0675B','n')]
+SET4=dict(pelota=pelota,auto=auto,libro=libro,lupa=lupa,arbol=arbol)
 if __name__=='__main__':
     from hornear import hornear
     names=sys.argv[2:] or list(SET4)

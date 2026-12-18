@@ -30,6 +30,14 @@ img{-webkit-user-drag:none;pointer-events:none}
 .obj.si .halo{opacity:.7}
 .obj.si.listo .halo{opacity:0}
 .obj.pista .halo{opacity:.45}
+/* botones de lugar (como en vestir): arriba al centro; hay que dejar el dedo 0,7 s, así la palma no los cambia sin querer */
+#places{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:20px;z-index:2}
+.place{position:relative;width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(63,74,102,.10);display:grid;place-items:center;opacity:.8;transition:transform .35s ease,opacity .35s ease;touch-action:none}
+.place img{width:62px;height:62px}
+.place.cur{opacity:1;box-shadow:0 0 0 5px #5E8C86}
+.place .hold{position:absolute;inset:-6px;border-radius:50%;opacity:0;background:conic-gradient(#5E8C86 calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 50px,#000 51px);mask:radial-gradient(circle,transparent 50px,#000 51px)}
+.place.on{transform:scale(1.08);opacity:1}
+@media(max-height:500px),(max-width:500px){#places{gap:14px}.place{width:72px;height:72px}.place img{width:46px;height:46px}.place .hold{-webkit-mask:radial-gradient(circle,transparent 38px,#000 39px);mask:radial-gradient(circle,transparent 38px,#000 39px)}}
 #start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:#F4E3DA}
 #go{position:relative;width:min(48vmin,300px);aspect-ratio:1;border:0;padding:0;border-radius:50%;cursor:pointer;background:#fff;display:block}
 #rest{position:fixed;inset:0;z-index:3;display:none;place-items:center;background:#F3ECF7;color:#4A3D5C;text-align:center}
@@ -53,6 +61,7 @@ label.t span img{width:34px;height:34px}
 </head>
 <body>
 <div id="view"><div id="scene"></div></div>
+<div id="places"></div>
 <div id="rest"><div><img src="../img/sol.svg" alt="" width="200" height="200" style="display:block;margin:0 auto"><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
 <div id="start"><button id="go" aria-label="Empezar"></button></div>
 <div id="menu"><div class="in">
@@ -100,7 +109,7 @@ const frase={
 // tamaño máximo y qué tipos de cosas pueden ir. asoma: atrás de la capa de adelante (solo en el nivel difícil).
 // Los que caen fuera del centro se usan solo si esa parte se ve (pantallas anchas o altas).
 const ESCENAS={
- cuarto:{nombre:'El cuarto',icono:'osito',color:'#F4E3DA',foco:560,frente:[765,563,1024,769],
+ cuarto:{nombre:'El cuarto',icono:'casa',color:'#F4E3DA',foco:560,frente:[765,563,1024,769],
   cosas:['sombrero','pelota','osito','gato','auto','globo','libro','corona','lentes','perro','manzana','gorra','paraguas','conejo','pollito'],
   lugares:[
    [240,400,130,'cosa'],[380,402,200,'cosa animal'],[455,402,140,'cosa'],
@@ -109,7 +118,7 @@ const ESCENAS={
    [80,745,180,'cosa animal'],[300,650,200,'cosa animal'],[540,700,200,'cosa animal'],[740,700,200,'cosa animal'],[440,770,190,'cosa animal'],
    [585,530,150,'cosa animal'],[1150,720,190,'cosa animal'],[-110,880,190,'cosa animal'],[620,900,190,'cosa animal'],[260,880,190,'cosa animal'],[-150,640,180,'cosa animal'],
    [845,612,130,'cosa animal',1],[945,606,115,'animal',1]]},
- jardin:{nombre:'El jardín',icono:'pollito',color:'#DCEBF2',foco:500,frente:[482,425,648,515],
+ jardin:{nombre:'El jardín',icono:'arbol',color:'#DCEBF2',foco:500,frente:[482,425,648,515],
   cosas:['perro','gato','pollito','tortuga','rana','globo','nido','pelota','conejo','pez','manzana','sol','balde','sombrero'],
   lugares:[
    [680,250,150,'cielo'],[400,160,130,'cielo'],[1180,170,140,'cielo'],[-120,200,140,'cielo'],[900,170,140,'sol'],[1100,110,140,'sol'],
@@ -185,9 +194,14 @@ const activas=()=>{const a=Object.keys(ESCENAS).filter(k=>opt.escenas[k]);return
 const caja=(x,y,s,k)=>({x0:x-s/2,y0:y-s*PIE[k],x1:x+s/2,y1:y+s*(1-PIE[k])});
 const choca=(a,b,m)=>a.x0+m<b.x1&&b.x0+m<a.x1&&a.y0+m<b.y1&&b.y0+m<a.y1;
 // el engranaje de la esquina (arriba a la derecha) no tapa nada
+// ni los botones de lugar (arriba al centro)
 function seVe(c){const m=12/K,g=110/K;
  if(c.x0<VIS.x0+m||c.x1>VIS.x1-m||c.y0<VIS.y0+m||c.y1>VIS.y1-m)return false;
- return !(c.x1>VIS.x1-g&&c.y0<VIS.y0+g)}
+ if(c.x1>VIS.x1-g&&c.y0<VIS.y0+g)return false;
+ const pl=$('places').getBoundingClientRect();
+ if(pl.width){const cx=(VIS.x0+VIS.x1)/2,w=(pl.width/2+16)/K,h=(pl.bottom+12)/K;
+  if(c.x1>cx-w&&c.x0<cx+w&&c.y0<VIS.y0+h)return false}
+ return true}
 
 // Elige las cosas y dónde va cada una. Cambia en cada vuelta, así no se aprende de memoria.
 function armar(){
@@ -215,7 +229,7 @@ function pintar(){
  objs.forEach(o=>o.el=sc.querySelector(`.obj[data-k="${o.k}"]`));
 }
 function escena(k,primera){
- clearTimers();eKey=k;E=ESCENAS[k];ocupado=true;
+ clearTimers();eKey=k;E=ESCENAS[k];ocupado=true;obj=null;renderPlaces();
  document.querySelector('meta[name=theme-color]').content=E.color;document.body.style.background=E.color;
  const sc=$('scene');
  const armarYa=()=>{
@@ -269,6 +283,24 @@ $('view').addEventListener('pointerdown',e=>{
  plop();Calma.contento(t.el.querySelector('img'),{grados:3});speak('n_'+t.k);
  clearTimeout(repetir);repetir=later(()=>{if(obj&&!ocupado&&!paused)speak('q_'+obj.k)},2600);
 });
+
+// ---- botones de lugar: dejar el dedo 0,7 s (se llena un anillo) cambia de escena ----
+function renderPlaces(){
+ const a=activas();
+ $('places').innerHTML=a.length<2?'':a.map(k=>`<div class="place${k===eKey?' cur':''}" data-p="${k}"><div class="hold"></div><img src="${IMG(ESCENAS[k].icono)}" alt=""></div>`).join('');
+}
+let placeHold=null;
+$('places').addEventListener('pointerdown',e=>{
+ const b=e.target.closest('.place');e.preventDefault();e.stopPropagation();
+ if(!b||paused||placeHold||b.classList.contains('cur')||$('start'))return;
+ const h=b.querySelector('.hold'),t0=performance.now();b.classList.add('on');
+ const tick=()=>{const p=(performance.now()-t0)/700;h.style.setProperty('--p',Math.min(p,1));h.style.opacity=1;
+  if(p>=1){endHold();callar();plop();escena(b.dataset.p)}else placeHold.raf=requestAnimationFrame(tick)};
+ placeHold={b,h,id:e.pointerId,raf:requestAnimationFrame(tick)};
+});
+function endHold(e){if(!placeHold||(e&&e.pointerId!==placeHold.id))return;cancelAnimationFrame(placeHold.raf);placeHold.h.style.opacity=0;placeHold.h.style.setProperty('--p',0);placeHold.b.classList.remove('on');placeHold=null}
+for(const ev of['pointerup','pointercancel'])addEventListener(ev,endHold);
+$('places').addEventListener('pointerleave',endHold);
 
 // ---- pistas: si tarda, se repite la pregunta y después la cosa se mueve un poquito ----
 setInterval(()=>{

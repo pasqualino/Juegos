@@ -1,6 +1,6 @@
 // Guarda la app entera para que funcione sin internet.
 // Al publicar cambios, subir VERSION para que las tablets bajen lo nuevo.
-const VERSION = 'juegos-v21';
+const VERSION = 'juegos-v22';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'anim.js', 'fondo.css', 'comun.js',
   'ajustes/', 'ajustes/index.html', 'grabador.js', 'palabras.js', 'img/burbujas.svg', 'img/engranaje.svg',
@@ -13,7 +13,7 @@ const FILES = [
   'chanchitos/', 'chanchitos/index.html', 'chanchitos/fondo.webp',
   'img/chancho.svg', 'img/lobo.svg', 'img/lobo-cuerpo.svg', 'img/lobo-cola.svg', 'img/casa-paja.svg', 'img/casa-palos.svg', 'img/casa-ladrillos.svg', 'img/atado-paja.svg', 'img/atado-palos.svg', 'img/ladrillo.svg', 'img/llama.svg', 'img/soplido.svg', 'img/humo.svg',
   'buscar/', 'buscar/index.html', 'buscar/cuarto.webp', 'buscar/cuarto-frente.webp', 'buscar/jardin.webp', 'buscar/jardin-frente.webp',
-  'img/pelota.svg', 'img/auto.svg', 'img/libro.svg', 'img/lupa.svg',
+  'img/pelota.svg', 'img/auto.svg', 'img/libro.svg', 'img/lupa.svg', 'img/arbol.svg',
   'img/fondo/manchas.webp', 'img/fondo/grano.webp', 'img/fondo/nube.webp', 'img/fondo/lomas-mascara.webp', 'img/fondo/lomas-linea.webp', 'img/fondo/burbuja-mascara.webp', 'img/fondo/burbuja-textura.webp',
   'fonts/fonts.css', 'fonts/baloo2.woff2', 'fonts/nunito.woff2',
   'icons/icon-192-osito.png', 'icons/icon-512-osito.png', 'icons/apple-touch-icon-osito.png', 'icons/favicon-32-osito.png'
