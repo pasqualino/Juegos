@@ -29,7 +29,10 @@ def main():
         f = carpeta / archivo(k)
         if not f.exists():
             continue
-        oido = asr(str(f), generate_kwargs={'language': 'es', 'task': 'transcribe'})['text']
+        try:
+            oido = asr(str(f), generate_kwargs={'language': 'es', 'task': 'transcribe'})['text']
+        except ValueError:  # archivo vacío o roto
+            oido = ''
         parecido = difflib.SequenceMatcher(None, normal(decir), normal(oido)).ratio()
         if parecido < 0.85:
             malas.append(f)

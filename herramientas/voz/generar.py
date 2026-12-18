@@ -67,14 +67,25 @@ def main():
         ref = pathlib.Path(arg('ref', AQUI / 'referencia.wav'))  # --ref=otra.wav (con otra.txt al lado)
         ref_txt = ref.with_suffix('.txt').read_text().strip()
         vel = float(arg('velocidad', VELOCIDAD))
+        # Las frases cortas ("¡Cinco gatos!") con el tiempo que calcula F5 salen apuradas y no se
+        # entienden: les damos 0,09 s por byte (mínimo 0,8 s) además del molde.
+        import soundfile
+        from f5_tts.infer.utils_infer import preprocess_ref_audio_text
+        ref_seg = soundfile.info(preprocess_ref_audio_text(str(ref), ref_txt)[0]).duration
         for i, (k, decir) in enumerate(falta):
             # Sin ¡ ni ¿ al principio: el modelo los pronuncia como una sílaba de más
             # ("o uno", "para dos"). Los ! y ? del final sí van, dan la entonación.
             texto = decir.replace('¡', '').replace('¿', '')
-            with tempfile.NamedTemporaryFile(suffix='.wav') as w:
-                tts.infer(ref_file=str(ref), ref_text=ref_txt, gen_text=texto,
-                          file_wave=w.name, speed=vel, remove_silence=True, seed=7)
-                pulir(w.name, VOZ / archivo(k))
+            corta = len(texto.encode()) < 20
+            dur = ref_seg + max(0.8, 0.09 * len(texto.encode())) if corta else None
+            for semilla in (7, 11, 23, 42):  # a veces sale mudo: se prueba con otra semilla
+                with tempfile.NamedTemporaryFile(suffix='.wav') as w:
+                    tts.infer(ref_file=str(ref), ref_text=ref_txt, gen_text=texto,
+                              file_wave=w.name, speed=1 if corta else vel, remove_silence=True,
+                              seed=semilla, fix_duration=dur)
+                    pulir(w.name, VOZ / archivo(k))
+                if (VOZ / archivo(k)).stat().st_size > 2000:
+                    break
             print(f'{i + 1}/{len(falta)} {decir}', flush=True)
     print(len(indice(lista)), 'en voz.js')
 
