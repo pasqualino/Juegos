@@ -15,38 +15,72 @@
 <meta name="theme-color" content="#EEF1FA">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;overflow:hidden;background:#EEF1FA;color:#3F4A66;font:600 18px/1.4 "Nunito",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
-main{position:fixed;inset:0;display:grid;grid-template-columns:repeat(2,auto);place-content:center;gap:min(6vmin,56px) min(10vw,110px);padding:40px}
-a{display:block;width:min(34vmin,240px);aspect-ratio:1;border-radius:50%;background:#fff;opacity:.98;transition:transform .35s ease;touch-action:manipulation}
-a:active,a.on{transform:scale(1.07)}
-a svg{width:100%;height:100%;display:block;pointer-events:none}
-a img{width:70%;height:70%;margin:15%;display:block;pointer-events:none}
-@media(prefers-reduced-motion:reduce){a{transition:none}}
+html,body{margin:0;height:100%;overflow:hidden;background:#EEF1FA;color:#3F4A66;font:600 18px/1.4 "Nunito",system-ui,sans-serif;overscroll-behavior:none}
+/* Menú: tarjetas grandes con el color de fondo de cada juego. Hasta 6 por página; si hay más, se desliza a la página siguiente. */
+#pages{position:fixed;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x}
+#pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:var(--gap) calc(var(--gap)*1.4);padding:70px 40px 50px}
+.card{display:block;width:var(--c);text-decoration:none;color:inherit;touch-action:manipulation}
+.tile{position:relative;width:100%;aspect-ratio:1.13;border-radius:16%/18%;border:6px solid #fff;transition:transform .35s ease}
+.card:active .tile,.card.on .tile{transform:scale(1.06)}
+.ic{position:absolute;inset:9%}
+.ic img,.ic svg,.ic b{position:absolute;pointer-events:none}
+.name{text-align:center;margin-top:8px;font-size:clamp(16px,2.3vmin,21px);opacity:.7}
+.num{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;line-height:1;-webkit-text-stroke:.14em #fff;paint-order:stroke fill;text-shadow:0 .05em .1em rgba(46,52,56,.14)}
+#dots{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px;pointer-events:none}
+#dots i{width:14px;height:14px;border-radius:50%;background:#3F4A66;opacity:.2}
+#dots i.on{opacity:.55}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
 :focus-visible{outline:3px solid #5E8C86;outline-offset:6px}
 </style>
 </head>
 <body>
-<main>
- <a href="contar/" aria-label="Contamos juntos"><svg viewBox="0 0 100 100" aria-hidden="true">
-  <image href="img/manzana.svg" x="18" y="18" width="60" height="60"/>
-  <circle cx="70" cy="68" r="12" fill="#5E8C86"/><text x="70" y="73.5" text-anchor="middle" font-family="'Baloo 2',system-ui,sans-serif" font-weight="800" font-size="16" fill="#fff">1</text>
- </svg></a>
- <a href="burbujas/" aria-label="Burbujas"><svg viewBox="0 0 100 100" aria-hidden="true">
-  <circle cx="52" cy="54" r="26" fill="#7FB7D9" opacity=".88"/><circle cx="52" cy="54" r="24" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><ellipse cx="42" cy="42" rx="7" ry="4.5" fill="#fff" opacity=".35" transform="rotate(-30 42 42)"/>
-  <circle cx="30" cy="30" r="9" fill="#E58FA6" opacity=".88"/><ellipse cx="27" cy="26.5" rx="3" ry="2" fill="#fff" opacity=".35" transform="rotate(-30 27 26.5)"/>
-  <circle cx="74" cy="28" r="6" fill="#9CCB86" opacity=".88"/>
- </svg></a>
- <a href="caminos/" aria-label="Caminitos"><svg viewBox="0 0 100 100" aria-hidden="true">
-  <path d="M22 66 Q50 32 78 66" stroke="#EEF6E8" stroke-width="14" fill="none" stroke-linecap="round"/>
-  <path d="M22 66 Q36 49 50 49" stroke="#9CCB86" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <image href="img/casa.svg" x="62" y="46" width="28" height="28"/>
-  <image href="img/perro.svg" x="9" y="52" width="26" height="26"/>
- </svg></a>
- <a href="vestir/" aria-label="Vestimos al osito"><img src="img/osito.svg" alt=""></a>
-</main>
+<div id="pages"></div>
+<div id="dots"></div>
+<script src="comun.js"></script>
 <script>
-document.querySelectorAll('a').forEach(a=>a.addEventListener('pointerdown',()=>a.classList.add('on')));
-addEventListener('pageshow',()=>document.querySelectorAll('a').forEach(a=>a.classList.remove('on')));
+// Cada juego: carpeta, nombre (para los adultos), color de su fondo y su dibujo (Fluent Emoji, en img/).
+// Para sumar un juego: agregarlo acá y en Comun.JUEGOS (comun.js).
+const I=(n,st)=>`<img src="img/${n}.svg" alt="" style="${st}">`;
+const MENU=[
+ {href:'contar/',nombre:'Contamos',color:'#EAF4F1',ic:
+  I('manzana','left:4%;top:44%;width:40%')+I('manzana','left:30%;top:4%;width:40%')+I('manzana','left:56%;top:44%;width:40%')+
+  '<b class="num" style="left:0;right:0;text-align:center;top:30%;font-size:calc(var(--c)*.36);color:#EDBE45">3</b>'},
+ {href:'burbujas/',nombre:'Burbujas',color:'#E6F4FB',ic:I('burbujas','left:6%;top:4%;width:88%')},
+ {href:'caminos/',nombre:'Caminitos',color:'#EEF6E8',ic:
+  '<svg viewBox="0 0 100 100" style="inset:0;width:100%;height:100%"><path d="M14 78 Q30 20 60 50 T90 40" stroke="#C9E2BB" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M14 78 Q30 20 60 50 T90 40" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 5" fill="none" stroke-linecap="round"/></svg>'+
+  I('perro','left:-2%;top:54%;width:40%')+I('casa','left:58%;top:2%;width:42%')},
+ {href:'vestir/',nombre:'Vestimos al osito',color:'#F3ECF7',ic:
+  I('osito','left:14%;top:12%;width:72%')+I('gorra','left:62%;top:-2%;width:36%')+I('paraguas','left:-2%;top:54%;width:40%')}
+];
+const POR_PAGINA=6;
+const pages=document.getElementById('pages'),dots=document.getElementById('dots');
+function armar(){
+ const n=Math.min(MENU.length,POR_PAGINA),cols=n<=4?2:3,rows=Math.ceil(n/cols);
+ // tamaño de tarjeta: lo más grande que entre en la pantalla
+ const W=innerWidth-80,H=innerHeight-120,gap=Math.min(48,W*.04);
+ const c=Math.floor(Math.min((W-gap*1.4*(cols-1))/cols,(H-gap*(rows-1))/rows/(1/1.13+.16),cols===2?330:280));
+ document.documentElement.style.setProperty('--c',c+'px');document.documentElement.style.setProperty('--gap',gap+'px');
+ pages.innerHTML='';
+ for(let p=0;p*POR_PAGINA<MENU.length;p++){
+  const pg=document.createElement('div');pg.className='page';
+  pg.style.maxWidth='';pg.style.width='100%';
+  for(const g of MENU.slice(p*POR_PAGINA,(p+1)*POR_PAGINA)){
+   const a=document.createElement('a');a.className='card';a.href=g.href;a.setAttribute('aria-label',g.nombre);
+   a.innerHTML=`<div class="tile" style="background:${g.color}"><div class="ic">${g.ic}</div></div><div class="name">${g.nombre}</div>`;
+   a.addEventListener('pointerdown',()=>a.classList.add('on'));
+   pg.appendChild(a)}
+  // que cada fila quede con `cols` tarjetas
+  pg.style.padding=`70px ${Math.max(40,(innerWidth-cols*c-(cols-1)*gap*1.4)/2)}px 50px`;
+  pages.appendChild(pg)}
+ const np=pages.children.length;
+ dots.innerHTML=np>1?Array.from({length:np},(_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):'';
+}
+armar();
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(armar,200)});
+pages.addEventListener('scroll',()=>{const i=Math.round(pages.scrollLeft/innerWidth);dots.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',i===j))});
+addEventListener('pageshow',()=>document.querySelectorAll('.card').forEach(a=>a.classList.remove('on')));
+Comun.esquinaMenu();
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
