@@ -18,10 +18,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .b.pop{transition:transform .3s ease-out,opacity .3s ease-out;opacity:0}
 .d{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--c);opacity:.8;transition:transform .6s ease-out,opacity .6s ease-out;pointer-events:none}
 #start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:var(--bg)}
-#go{position:relative;width:min(48vmin,300px);aspect-ratio:1;border:0;border-radius:50%;cursor:pointer;background:#7FB7D9;opacity:.9;box-shadow:inset 0 0 0 5px rgba(255,255,255,.45);animation:breathe 3.5s ease-in-out infinite}
-#go::before{content:"";position:absolute;left:18%;top:14%;width:28%;height:20%;border-radius:50%;background:#fff;opacity:.35;transform:rotate(-30deg)}
-@keyframes breathe{50%{transform:scale(1.05)}}
-@media(prefers-reduced-motion:reduce){#go{animation:none}}
+#go{width:min(48vmin,300px);aspect-ratio:1;border:0;padding:0;border-radius:50%;cursor:pointer;background:#fff;display:block}
+#go svg{width:100%;height:100%;display:block;pointer-events:none}
 #gear{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;width:64px;height:64px;z-index:4;display:grid;place-items:center;opacity:.35;touch-action:none}
 #gear svg{width:30px;height:30px}
 #ring{position:absolute;inset:4px;border-radius:50%;opacity:0;background:conic-gradient(rgba(63,74,102,.45) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 24px,#000 25px);mask:radial-gradient(circle,transparent 24px,#000 25px)}
@@ -57,8 +55,12 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
 </head>
 <body>
 <div id="stage"></div>
-<div id="rest"><div><svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="#F6D27A"/><g stroke="#F6D27A" stroke-width="10" stroke-linecap="round"><line x1="178" y1="100" x2="194" y2="100"/><line x1="155" y1="155" x2="166" y2="166"/><line x1="100" y1="178" x2="100" y2="194"/><line x1="45" y1="155" x2="34" y2="166"/><line x1="22" y1="100" x2="6" y2="100"/><line x1="45" y1="45" x2="34" y2="34"/><line x1="100" y1="22" x2="100" y2="6"/><line x1="155" y1="45" x2="166" y2="34"/></g><circle cx="80" cy="92" r="5" fill="#4A3D5C"/><circle cx="120" cy="92" r="5" fill="#4A3D5C"/><path d="M82 116q18 14 36 0" stroke="#4A3D5C" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="78" cy="70" rx="16" ry="10" fill="#fff" opacity=".35"/></svg><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
-<div id="start"><button id="go" aria-label="Empezar"></button></div>
+<div id="rest"><div><img src="../img/sol.svg" alt="" width="200" height="200" style="display:block;margin:0 auto"><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
+<div id="start"><button id="go" aria-label="Empezar"><svg viewBox="0 0 100 100" aria-hidden="true">
+  <circle cx="52" cy="54" r="26" fill="#7FB7D9" opacity=".88"/><circle cx="52" cy="54" r="24" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><ellipse cx="42" cy="42" rx="7" ry="4.5" fill="#fff" opacity=".35" transform="rotate(-30 42 42)"/>
+  <circle cx="30" cy="30" r="9" fill="#E58FA6" opacity=".88"/><ellipse cx="27" cy="26.5" rx="3" ry="2" fill="#fff" opacity=".35" transform="rotate(-30 27 26.5)"/>
+  <circle cx="74" cy="28" r="6" fill="#9CCB86" opacity=".88"/>
+ </svg></button></div>
 <div id="gear" aria-label="Ajustes (mantener apretado)"><div id="ring"></div><svg viewBox="0 0 24 24" fill="none" stroke="#3F4A66" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></div>
 <div id="menu"><div class="in">
  <h1>Ajustes para papá y mamá</h1>
@@ -73,6 +75,7 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
  <div id="voices"></div>
  <p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><button class="btn main" id="back">Volver al juego</button><a class="btn" href="../" style="text-decoration:none">Elegir otro juego</a></p>
 </div></div>
+<script src="../anim.js"></script>
 <script>
 {
 const COLORS=[
@@ -212,6 +215,7 @@ $('optAnimal').onchange=e=>{opt.animal=e.target.checked;saveOpt()};
 $('optPlop').onchange=e=>{opt.plop=e.target.checked;saveOpt()};
 $('optRest').onchange=e=>{opt.rest=+e.target.value;saveOpt()};
 renderVoices();loadRecs();
+Calma.respirar($('go'));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 }

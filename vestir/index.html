@@ -34,15 +34,11 @@ img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 .slot.on{transform:scale(1.07)}
 .slot.hint{animation:hint 1.6s ease-in-out 2}
 @keyframes hint{50%{transform:scale(1.1)}}
-#next{position:absolute;left:26px;bottom:26px;width:112px;height:112px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(63,74,102,.10);opacity:.9;display:grid;place-items:center;transition:transform .35s ease}
-#next img{width:72px;height:72px}
-#next.on{transform:scale(1.07)}
 .fly{position:fixed;z-index:3;pointer-events:none;transform-origin:center}
 #start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:#EEF1FA}
-#go{width:min(48vmin,300px);aspect-ratio:1;border:0;padding:0;border-radius:50%;cursor:pointer;background:#fff;animation:breathe 3.5s ease-in-out infinite;display:grid;place-items:center}
-#go img{width:72%}
-@keyframes breathe{50%{transform:scale(1.05)}}
-@media(prefers-reduced-motion:reduce){#go,.slot.hint{animation:none}.fall{display:none}}
+#go{width:min(48vmin,300px);aspect-ratio:1;border:0;padding:0;border-radius:50%;cursor:pointer;background:#fff;display:block}
+#go svg{width:100%;height:100%;display:block;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.slot.hint{animation:none}.fall{display:none}}
 #gear{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;width:64px;height:64px;z-index:4;display:grid;place-items:center;opacity:.35;touch-action:none}
 #gear svg{width:30px;height:30px}
 #ring{position:absolute;inset:4px;border-radius:50%;opacity:0;background:conic-gradient(rgba(63,74,102,.45) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 24px,#000 25px);mask:radial-gradient(circle,transparent 24px,#000 25px)}
@@ -77,18 +73,19 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
  <div id="scene"></div>
  <div id="bear"><img src="../img/osito.svg" alt="" style="left:0;top:0;width:430px;height:430px"></div>
  <div id="tray"></div>
- <div id="next" aria-label="Otro lugar"><img alt=""></div>
 </div>
-<div id="rest"><div><svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="#F6D27A"/><g stroke="#F6D27A" stroke-width="10" stroke-linecap="round"><line x1="178" y1="100" x2="194" y2="100"/><line x1="155" y1="155" x2="166" y2="166"/><line x1="100" y1="178" x2="100" y2="194"/><line x1="45" y1="155" x2="34" y2="166"/><line x1="22" y1="100" x2="6" y2="100"/><line x1="45" y1="45" x2="34" y2="34"/><line x1="100" y1="22" x2="100" y2="6"/><line x1="155" y1="45" x2="166" y2="34"/></g><circle cx="80" cy="92" r="5" fill="#4A3D5C"/><circle cx="120" cy="92" r="5" fill="#4A3D5C"/><path d="M82 116q18 14 36 0" stroke="#4A3D5C" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="78" cy="70" rx="16" ry="10" fill="#fff" opacity=".35"/></svg><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
-<div id="start"><button id="go" aria-label="Empezar"><img src="../img/osito.svg" alt=""></button></div>
+<div id="rest"><div><img src="../img/sol.svg" alt="" width="200" height="200" style="display:block;margin:0 auto"><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
+<div id="start"><button id="go" aria-label="Empezar"><svg viewBox="0 0 100 100" aria-hidden="true">
+  <image href="../img/osito.svg" x="15" y="15" width="70" height="70"/>
+ </svg></button></div>
 <div id="gear" aria-label="Ajustes (mantener apretado)"><div id="ring"></div><svg viewBox="0 0 24 24" fill="none" stroke="#3F4A66" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></div>
 <div id="menu"><div class="in">
  <h1>Ajustes para papá y mamá</h1>
  <p class="note">Para abrir: mantener apretado el engranaje de arriba a la derecha 3 segundos.</p>
  <h2 class="s">Juego</h2>
- <p class="note">La nena viste al osito según el lugar (playa, lluvia, nieve). Puede tocar o arrastrar cada cosa. Todo vale: si le pone otra cosa, también está bien. Tocar algo que el osito tiene puesto se lo saca. El círculo de abajo a la izquierda cambia de lugar.</p>
+ <p class="note">La nena viste al osito según el lugar (playa, lluvia, nieve). Puede tocar o arrastrar cada cosa. Todo vale: si le pone otra cosa, también está bien. Tocar algo que el osito tiene puesto se lo saca. Cuando termina de vestirlo y deja de tocar un ratito, cambia de lugar solo.</p>
  <div id="optScenes"></div>
- <label class="t">Cambiar de lugar solo, al terminar de vestirlo <input type="checkbox" id="optAuto"></label>
+ <label class="t">Cambiar de lugar solo al terminar (si está apagado, se queda en el mismo lugar) <input type="checkbox" id="optAuto"></label>
  <label class="t">Decir el nombre de cada cosa <input type="checkbox" id="optVoice"></label>
  <label class="t">Sonidos suaves <input type="checkbox" id="optSounds"></label>
  <label class="t">Descanso después de <select id="optRest"><option value="0">Nunca</option><option value="4">4 lugares</option><option value="6">6 lugares</option><option value="9">9 lugares</option></select></label>
@@ -97,6 +94,7 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
  <div id="voices"></div>
  <p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><button class="btn main" id="back">Volver al juego</button><a class="btn" href="../" style="text-decoration:none">Elegir otro juego</a></p>
 </div></div>
+<script src="../anim.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -236,12 +234,13 @@ function setScene(k,first){
   // sacarle todo al osito
   worn={};$('bear').querySelectorAll('img[data-k]').forEach(i=>i.remove());
   // bandeja: lo que va con el lugar (hasta 3) + 1 cosa libre
-  const fits=shuffle(S.fits.slice()).slice(0,3);
+  // hasta 3 cosas de la escena, cada una en un lugar distinto del osito (si no, nunca se podría completar)
+  const fits=[];for(const f of shuffle(S.fits.slice()))if(fits.length<3&&!fits.some(o=>ITEMS[o].at===ITEMS[f].at))fits.push(f);
   const others=shuffle(EXTRA.filter(x=>!S.fits.includes(x)));
   trayKeys=shuffle([...fits,...others.slice(0,4-fits.length)]);
   S.goal=fits;
   $('tray').innerHTML=trayKeys.map(t=>`<div class="slot" data-k="${t}"><img src="${IMG(t)}" alt=""></div>`).join('');
-  $('next').querySelector('img').src=IMG(SCENES[nextKey()].icon);
+  Calma.entrar($('tray').children);
   sc.style.opacity=1;$('tray').style.opacity=1;
   idleT=performance.now();hinted=0;
   setTimeout(()=>{if(!paused&&sceneKey===k)speak('s_'+k)},500);
@@ -274,12 +273,18 @@ function wear(k,fromRect){
  speak(k);
 }
 function landed(k){
- plop();const b=$('bear');b.classList.add('happy');setTimeout(()=>b.classList.remove('happy'),400);
+ plop();const b=$('bear');b.classList.add('happy');Calma.contento(b,{grados:3});setTimeout(()=>b.classList.remove('happy'),400);
  idleT=performance.now();
  if(S.goal.every(g=>worn[g])&&!doneT){
   doneT=setTimeout(()=>{chime();speak('d_'+sceneKey);
-   doneT=setTimeout(()=>{if(opt.auto&&!paused&&!dragging)advance()},5500)},900);
+   doneT=setTimeout(waitQuiet,5500)},900);
  }
+}
+// cambia de lugar solo cuando la nena dejó de tocar un ratito (no en medio del juego)
+function waitQuiet(){
+ doneT=null;if(!opt.auto||paused||!S.goal.every(g=>worn[g]))return;
+ if(dragging||performance.now()-idleT<5000){doneT=setTimeout(waitQuiet,1000);return}
+ advance();
 }
 function takeOff(k,quiet){
  const imgs=[...$('bear').querySelectorAll(`img[data-k="${k}"]`)];
@@ -330,10 +335,10 @@ $('bear').addEventListener('pointerdown',e=>{
  if(paused||dragging||busy)return;
  const x=e.clientX,y=e.clientY;
  const hit=[...$('bear').querySelectorAll('img[data-k]')].reverse().find(i=>{const r=i.getBoundingClientRect(),m=r.width*.15;return x>r.left+m&&x<r.right-m&&y>r.top+m&&y<r.bottom-m});
- if(hit){takeOff(hit.dataset.k);idleT=performance.now()}
+ idleT=performance.now();
+ if(hit)takeOff(hit.dataset.k);
  else{const b=$('bear');b.classList.add('happy');setTimeout(()=>b.classList.remove('happy'),350)}
 });
-$('next').addEventListener('pointerdown',e=>{if(paused||dragging)return;const n=$('next');n.classList.add('on');setTimeout(()=>n.classList.remove('on'),350);clearTimeout(doneT);doneT=null;advance()});
 
 // pista suave: si no toca nada por un rato, una cosa del lugar "respira"
 setInterval(()=>{
@@ -374,6 +379,7 @@ $('optVoice').onchange=e=>{opt.voice=e.target.checked;saveOpt()};
 $('optSounds').onchange=e=>{opt.sounds=e.target.checked;saveOpt()};
 $('optRest').onchange=e=>{opt.rest=+e.target.value;saveOpt()};
 renderVoices();loadRecs();
+Calma.respirar($('go'));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 }
