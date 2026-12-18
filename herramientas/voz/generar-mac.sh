@@ -17,8 +17,8 @@ echo "== 1/5 Herramientas (uv, Python 3.11)"
 command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh </dev/null
 export PATH="$HOME/.local/bin:$PATH"
 echo "== 2/5 Código de la app"
-rm -rf juegos && curl -fsSL -o juegos.zip "https://codeload.github.com/pasqualino/juegos/zip/refs/heads/$RAMA"
-unzip -q -o juegos.zip && rm juegos.zip && mv juegos-* juegos
+rm -rf .codigo && mkdir .codigo && curl -fsSL -o .codigo/c.zip "https://codeload.github.com/pasqualino/juegos/zip/refs/heads/$RAMA"
+(cd .codigo && unzip -q c.zip && rm c.zip && mv ./* app)
 echo "== 3/5 Modelo de voz (F5-TTS, unos 3 GB la primera vez)"
 [ -d .venv ] || uv venv -q --python 3.11 .venv
 uv pip install -q --python .venv/bin/python f5-tts imageio-ffmpeg
@@ -36,7 +36,7 @@ ffmpeg -loglevel error -y -i "$NOTA" -filter_complex "${F}${C}concat=n=$i:v=0:a=
   -map "[o]" -ac 1 -ar 24000 molde.wav
 echo "¡Hola, mi amor! ¿Contamos las manzanas? ¡Una, dos, tres! ¡Muy bien! ¡Mirá el pollito! ¿Dónde está el osito? Había una vez tres chanchitos. ¿Descansamos un ratito?" > molde.txt
 echo "== 5/5 Generando las frases (se puede cortar con Ctrl-C y volver a correr: sigue donde quedó)"
-cd juegos
+cd .codigo/app
 HF_HUB_DISABLE_XET=1 PYTORCH_ENABLE_MPS_FALLBACK=1 python herramientas/voz/generar.py \
   --ref="$W/molde.wav" --velocidad=0.85 --salida="$W/voz-molde"
 cd "$W" && rm -f voz-molde.zip && zip -q -r voz-molde.zip voz-molde
