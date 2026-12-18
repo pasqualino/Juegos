@@ -186,10 +186,6 @@ function plop(){if(!ac||!Comun.opt.sonidos)return;const t=ac.currentTime,o=ac.cr
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.18);
  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)}
 function chime(){[523.25,659.25,783.99].forEach((f,i)=>tone(f,i*.13,.6,.08))}
-let esVoice=null;
-function pickVoice(){const v=speechSynthesis.getVoices();
- esVoice=v.find(x=>/es[-_]AR/i.test(x.lang))||v.find(x=>/es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 const WORDS=[
  ...Object.entries(SCENES).flatMap(([k,s])=>[{k:'s_'+k,say:s.say,img:s.icon},{k:'d_'+k,say:s.done,img:s.icon}]),
  {k:'que',say:'¿Qué se pone el osito?',img:'osito'},
@@ -201,9 +197,7 @@ function speak(word,force){
  if(!opt.voice&&!force)return;
  if(current){try{current.pause()}catch(e){}current=null}
  if(recs[word]){current=new Audio(recs[word]);current.play().catch(()=>{});return}
- if(!('speechSynthesis' in window))return;
- const u=new SpeechSynthesisUtterance(WORDS.find(w=>w.k===word)?.say||word);u.lang=esVoice?.lang||'es-AR';if(esVoice)u.voice=esVoice;
- u.rate=.85;u.pitch=1.1;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u);
+ Comun.decir(WORDS.find(w=>w.k===word)?.say||word,{volumen:.9});
 }
 
 // ---- voces de la familia (se graban en Ajustes del menú principal) ----

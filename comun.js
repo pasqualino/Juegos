@@ -108,6 +108,37 @@
   async function grabacion(juego, k) { return await abrir() ? leer(juego + ':' + k) : null; }
   async function guardarGrabacion(juego, k, blob) { if (await abrir()) await escribir(juego + ':' + k, blob); }
 
+  // ---- voz de la app ----
+  // Lo que dice cada juego ya viene grabado en voz/ (voz cálida generada una vez con
+  // herramientas/voz; voz/voz.js dice qué frase está en qué archivo). Si falta alguna frase,
+  // la dice la voz del sistema. Las grabaciones de la familia las resuelve cada juego antes.
+  const clave = t => String(t).toLowerCase().replace(/[¡!¿?.,…:;"]/g, ' ').replace(/\s+/g, ' ').trim();
+  (() => { const sc = document.createElement('script'); sc.src = raiz + 'voz/voz.js'; document.head.appendChild(sc); })();
+  let vozActual = null, esVoz = null;
+  const elegirVoz = () => { const v = speechSynthesis.getVoices();
+    esVoz = v.find(x => /es[-_]AR/i.test(x.lang)) || v.find(x => /es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang)) || v.find(x => /^es/i.test(x.lang)) || null; };
+  if ('speechSynthesis' in window) { elegirVoz(); speechSynthesis.onvoiceschanged = elegirVoz; }
+  function callar() {
+    if (vozActual) { try { vozActual.pause(); } catch (e) {} vozActual = null; }
+    try { speechSynthesis.cancel(); } catch (e) {}
+  }
+  // Dice `texto`. Devuelve una promesa que se cumple cuando termina (o si no se pudo).
+  function decir(texto, { rate = 0.85, volumen = 0.95 } = {}) {
+    callar();
+    return new Promise(res => {
+      let listo = false; const fin = () => { if (!listo) { listo = true; res(); } };
+      const f = (window.VOZ || {})[clave(texto)];
+      if (f) {
+        const a = new Audio(raiz + 'voz/' + f); vozActual = a; a.volume = volumen;
+        a.onended = a.onerror = fin; a.play().catch(fin); setTimeout(fin, 8000); return;
+      }
+      if (!('speechSynthesis' in window)) return fin();
+      const u = new SpeechSynthesisUtterance(texto); u.lang = esVoz?.lang || 'es-AR'; if (esVoz) u.voice = esVoz;
+      u.rate = rate; u.pitch = 1.1; u.volume = volumen; u.onend = u.onerror = fin;
+      speechSynthesis.speak(u); setTimeout(fin, 600 + String(texto).length * 110);
+    });
+  }
+
   // ---- "atrás" de Android: queda en la misma pantalla ----
   function sinAtras() {
     try {
@@ -170,7 +201,7 @@
     let cierre = 0;
     const cerrar = (volver) => { clearTimeout(cierre); h.classList.remove('on'); if (volver && seguir) seguir(); };
     mantener(b, 2000, () => {
-      try { speechSynthesis.cancel(); } catch (e) {}
+      callar();
       quieto = true; parar();
       pausar && pausar();
       h.classList.add('on');
@@ -190,5 +221,5 @@
     sinAtras();
   }
 
-  window.Comun = { JUEGOS, icono, opt, guardar, empezar, descansar, jugado, voces, grabacion, guardarGrabacion, esquina, esquinaMenu, IMG };
+  window.Comun = { JUEGOS, icono, opt, guardar, empezar, descansar, jugado, voces, grabacion, guardarGrabacion, esquina, esquinaMenu, IMG, clave, decir, callar };
 })();

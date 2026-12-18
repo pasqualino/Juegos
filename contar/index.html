@@ -130,18 +130,11 @@ function plop(){
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.18);
  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2);
 }
-let esVoice=null;
-function pickVoice(){const v=speechSynthesis.getVoices();
- esVoice=v.find(x=>/es[-_]AR/i.test(x.lang))||v.find(x=>/es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 const recs={};let cur=null,qid=0;
-function stopVoice(){if(cur){cur.pause();cur=null}try{speechSynthesis.cancel()}catch(e){}}
+function stopVoice(){if(cur){cur.pause();cur=null}Comun.callar()}
 function playSeg(s){return new Promise(res=>{
  if(s.k&&recs[s.k]){const a=new Audio(recs[s.k]);cur=a;a.onended=a.onerror=()=>res();a.play().catch(()=>res());return}
- if(!('speechSynthesis' in window))return res();
- const u=new SpeechSynthesisUtterance(s.t);u.lang=esVoice?.lang||'es-AR';if(esVoice)u.voice=esVoice;
- u.rate=.85;u.pitch=1.1;u.volume=.95;let done=false;const f=()=>{if(!done){done=true;res()}};u.onend=u.onerror=f;
- speechSynthesis.speak(u);setTimeout(f,600+s.t.length*110)})}
+ Comun.decir(s.t).then(res)})}
 // segs: [{k,t}]; full: texto entero si no hay ninguna grabación
 async function say(segs,full){
  const id=++qid;stopVoice();

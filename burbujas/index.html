@@ -90,21 +90,13 @@ function plop(){
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.2);
  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22);
 }
-let esVoice=null;
-function pickVoice(){const v=speechSynthesis.getVoices();
- esVoice=v.find(x=>/es[-_]AR/i.test(x.lang))||v.find(x=>/es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 const recs={};
 let speaking=false;
 function speak(word,force){
  if((!opt.voice&&!force)||speaking)return;
  speaking=true;const done=()=>speaking=false;
  if(recs[word]){const a=new Audio(recs[word]);a.onended=a.onerror=done;a.play().catch(done);return}
- if(!('speechSynthesis' in window))return done();
- const txt=WORDS.find(w=>w.k===word)?.say||word;
- const u=new SpeechSynthesisUtterance(txt);u.lang=esVoice?.lang||'es-AR';if(esVoice)u.voice=esVoice;
- u.rate=.85;u.pitch=1.1;u.volume=.9;u.onend=u.onerror=done;
- speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(done,2500);
+ Comun.decir(WORDS.find(w=>w.k===word)?.say||word,{volumen:.9}).then(done);setTimeout(done,2500);
 }
 const WORDS=[...COLORS.map(c=>({k:c.k,say:c.k,c:c.c})),{k:'descanso',say:'¡Muy bien! ¿Descansamos?',img:'sol'}];
 
