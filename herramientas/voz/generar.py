@@ -5,7 +5,7 @@ Voz: F5-Spanish (jpgallegoar/F5-Spanish, CC BY-NC 4.0) imitando a una locutora a
 Solo genera lo que falta: para rehacer una frase, borrar su mp3 y volver a correrlo.
 
   pip install f5-tts            # CPU alcanza: ~20 s por frase
-  HF_HUB_DISABLE_XET=1 python herramientas/voz/generar.py [--rehacer] [--parte=0/2]
+  HF_HUB_DISABLE_XET=1 python herramientas/voz/generar.py [--rehacer] [--parte=0/2] [--ref=voz.wav --velocidad=0.85]
 """
 import json, pathlib, subprocess, sys, tempfile, unicodedata, re
 from frases import frases, RAIZ
@@ -41,13 +41,19 @@ def indice(lista):
     return mapa
 
 
+def arg(nombre, si_no):
+    return next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--' + nombre + '=')), si_no)
+
+
 def main():
+    global VOZ
+    VOZ = pathlib.Path(arg('salida', VOZ))  # --salida=otra/carpeta para probar otra voz sin pisar voz/
     VOZ.mkdir(exist_ok=True)
     lista = frases()
     if '--indice' in sys.argv:
         print(len(indice(lista)), 'en voz.js'); return
     falta = [(k, d) for k, d in lista.items() if '--rehacer' in sys.argv or not (VOZ / archivo(k)).exists()]
-    parte = next((a.split('=')[1] for a in sys.argv if a.startswith('--parte=')), None)  # p. ej. --parte=0/2
+    parte = arg('parte', None)  # p. ej. --parte=0/2
     if parte:  # para correr varios a la vez
         i, n = map(int, parte.split('/'))
         falta = falta[i::n]
@@ -57,12 +63,14 @@ def main():
         from huggingface_hub import hf_hub_download
         rep = 'jpgallegoar/F5-Spanish'
         tts = F5TTS(model='F5TTS_Base', ckpt_file=hf_hub_download(rep, 'model_1250000.safetensors'),
-                    vocab_file=hf_hub_download(rep, 'vocab.txt'), device='cpu')
-        ref_txt = (AQUI / 'referencia.txt').read_text().strip()
+                    vocab_file=hf_hub_download(rep, 'vocab.txt'))  # usa la placa (cuda/mps) si hay
+        ref = pathlib.Path(arg('ref', AQUI / 'referencia.wav'))  # --ref=otra.wav (con otra.txt al lado)
+        ref_txt = ref.with_suffix('.txt').read_text().strip()
+        vel = float(arg('velocidad', VELOCIDAD))
         for i, (k, decir) in enumerate(falta):
             with tempfile.NamedTemporaryFile(suffix='.wav') as w:
-                tts.infer(ref_file=str(AQUI / 'referencia.wav'), ref_text=ref_txt, gen_text=decir,
-                          file_wave=w.name, speed=VELOCIDAD, remove_silence=True, seed=7)
+                tts.infer(ref_file=str(ref), ref_text=ref_txt, gen_text=decir,
+                          file_wave=w.name, speed=vel, remove_silence=True, seed=7)
                 pulir(w.name, VOZ / archivo(k))
             print(f'{i + 1}/{len(falta)} {decir}', flush=True)
     print(len(indice(lista)), 'en voz.js')
