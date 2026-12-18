@@ -31,7 +31,7 @@ def hacer(nombres):
 if __name__=='__main__':
     if len(sys.argv)>2:
         n=sys.argv[1];tmp=hacer([n]);ic=Image.open(f'{tmp}/{n}.png').convert('RGB');I=sys.argv[2]
-        ic.save(f'{I}/icon-512.png');ic.resize((192,192),Image.LANCZOS).save(f'{I}/icon-192.png')
-        ic.resize((180,180),Image.LANCZOS).save(f'{I}/apple-touch-icon.png');ic.resize((32,32),Image.LANCZOS).save(f'{I}/favicon-32.png')
+        ic.save(f'{I}/icon-512-osito.png');ic.resize((192,192),Image.LANCZOS).save(f'{I}/icon-192-osito.png')
+        ic.resize((180,180),Image.LANCZOS).save(f'{I}/apple-touch-icon-osito.png');ic.resize((32,32),Image.LANCZOS).save(f'{I}/favicon-32-osito.png')
     else:
         tmp=hacer(list(OPC));print(tmp)
