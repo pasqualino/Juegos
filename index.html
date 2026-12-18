@@ -16,8 +16,8 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#EEF1FA;color:#3F4A66;font:600 18px/1.4 "Nunito",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
-main{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:min(10vw,110px);padding:40px}
-a{display:block;width:min(36vmin,280px);aspect-ratio:1;border-radius:50%;background:#fff;opacity:.98;transition:transform .35s ease;touch-action:manipulation}
+main{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:min(6vw,70px);padding:40px}
+a{display:block;width:min(28vmin,260px);aspect-ratio:1;border-radius:50%;background:#fff;opacity:.98;transition:transform .35s ease;touch-action:manipulation}
 a:active,a.on{transform:scale(1.07)}
 a svg{width:100%;height:100%;display:block;pointer-events:none}
 @media(prefers-reduced-motion:reduce){a{transition:none}}
@@ -34,6 +34,12 @@ a svg{width:100%;height:100%;display:block;pointer-events:none}
   <circle cx="52" cy="54" r="26" fill="#7FB7D9" opacity=".88"/><circle cx="52" cy="54" r="24" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><ellipse cx="42" cy="42" rx="7" ry="4.5" fill="#fff" opacity=".35" transform="rotate(-30 42 42)"/>
   <circle cx="30" cy="30" r="9" fill="#E58FA6" opacity=".88"/><ellipse cx="27" cy="26.5" rx="3" ry="2" fill="#fff" opacity=".35" transform="rotate(-30 27 26.5)"/>
   <circle cx="74" cy="28" r="6" fill="#9CCB86" opacity=".88"/>
+ </svg></a>
+ <a href="caminos/" aria-label="Caminitos"><svg viewBox="0 0 100 100" aria-hidden="true">
+  <path d="M24 64 Q50 34 76 64" stroke="#EEF6E8" stroke-width="13" fill="none" stroke-linecap="round"/>
+  <path d="M24 64 Q37 49 50 49" stroke="#9CCB86" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <g transform="translate(66 50) scale(.2)"><path d="M10 45 L50 12 L90 45Z" fill="#E7766A"/><rect x="18" y="42" width="64" height="48" rx="6" fill="#F6D27A"/><rect x="42" y="60" width="16" height="30" rx="8" fill="#7A5233"/></g>
+  <g transform="translate(13 52) scale(.24)"><ellipse cx="24" cy="50" rx="11" ry="22" fill="#7A5233"/><ellipse cx="76" cy="50" rx="11" ry="22" fill="#7A5233"/><circle cx="50" cy="55" r="30" fill="#F2A65A"/><circle cx="38" cy="52" r="4.5" fill="#3F4A66"/><circle cx="62" cy="52" r="4.5" fill="#3F4A66"/><ellipse cx="50" cy="66" rx="7" ry="5" fill="#3F4A66"/></g>
  </svg></a>
 </main>
 <script>

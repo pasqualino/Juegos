@@ -1,10 +1,11 @@
 // Guarda la app entera para que funcione sin internet.
 // Al publicar cambios, subir VERSION para que las tablets bajen lo nuevo.
-const VERSION = 'juegos-v1';
+const VERSION = 'juegos-v2';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'contar/', 'contar/index.html',
   'burbujas/', 'burbujas/index.html',
+  'caminos/', 'caminos/index.html',
   'fonts/fonts.css', 'fonts/baloo2.woff2', 'fonts/nunito.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'
 ];
