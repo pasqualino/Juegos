@@ -1,9 +1,9 @@
 // Guarda la app entera para que funcione sin internet.
 // Al publicar cambios, subir VERSION para que las tablets bajen lo nuevo.
-const VERSION = 'juegos-v19';
+const VERSION = 'juegos-v20';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'anim.js', 'fondo.css', 'comun.js',
-  'ajustes/', 'ajustes/index.html', 'grabador.js', 'img/burbujas.svg', 'img/engranaje.svg',
+  'ajustes/', 'ajustes/index.html', 'grabador.js', 'palabras.js', 'img/burbujas.svg', 'img/engranaje.svg',
   'contar/', 'contar/index.html',
   'burbujas/', 'burbujas/index.html',
   'caminos/', 'caminos/index.html',

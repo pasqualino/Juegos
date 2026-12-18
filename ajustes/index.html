@@ -103,6 +103,7 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
  </div>
 </div></div>
 <script src="../grabador.js"></script>
+<script src="../palabras.js"></script>
 <script src="../comun.js"></script>
 <script>
 {
@@ -113,7 +114,8 @@ $('optSonidos').onchange=e=>{O.sonidos=e.target.checked;Comun.guardar()};
 $('optDescanso').onchange=e=>{O.descanso=+e.target.value;Comun.guardar()};
 
 // ---- voces ----
-const lista={};for(const j of Comun.JUEGOS){try{lista[j.id]=JSON.parse(localStorage.getItem('juegos.palabras.'+j.id)||'null')}catch(e){lista[j.id]=null}}
+// La lista que dejó el juego al abrirse (la más nueva) o, si nunca se abrió, la que viene con la app.
+const lista={};for(const j of Comun.JUEGOS){try{lista[j.id]=JSON.parse(localStorage.getItem('juegos.palabras.'+j.id)||'null')}catch(e){}lista[j.id]=lista[j.id]||(window.PALABRAS||{})[j.id]||null}
 const recs={},tipos={};// "juego:k" -> url / tipo del audio guardado
 async function cargar(){
  for(const j of Comun.JUEGOS){if(!lista[j.id])continue;
