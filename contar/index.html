@@ -14,8 +14,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #stage{position:fixed;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;padding:90px 40px 40px;transition:opacity .5s}
 #stage.out{opacity:0}
 .o{border:0;background:transparent;padding:0;margin:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;touch-action:none}
-.o svg{display:block;transition:transform .35s ease;pointer-events:none}
-.o.on svg{transform:scale(1.08)}
+.o svg,.o img{display:block;-webkit-user-drag:none;transition:transform .35s ease;pointer-events:none}
+.o.on svg,.o.on img{transform:scale(1.08)}
 .o .n{border-radius:50%;background:transparent;color:#fff;font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;display:grid;place-items:center;transform:scale(.6);opacity:0;transition:transform .3s ease,opacity .3s;pointer-events:none}
 .o.on .n{background:var(--acc);transform:scale(1);opacity:1}
 #win{position:fixed;inset:0;z-index:2;display:grid;place-items:center;text-align:center;background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent);opacity:0;pointer-events:none;transition:opacity .5s}
@@ -23,10 +23,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #win .big{font:800 min(42vmin,300px)/1 "Baloo 2",system-ui,sans-serif;transform:scale(.85);transition:transform .6s ease}
 #win.on .big{transform:scale(1)}
 #win .ph{font:600 clamp(30px,5.5vmin,52px) "Baloo 2",system-ui,sans-serif}
-@media(prefers-reduced-motion:reduce){.o svg,.o .n,#win .big,#stage,#win{transition:none}#go{animation:none}}
+@media(prefers-reduced-motion:reduce){.o svg,.o img,.o .n,#win .big,#stage,#win{transition:none}#go{animation:none}}
 #start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:var(--bg)}
 #go{width:min(48vmin,300px);aspect-ratio:1;border:0;background:transparent;cursor:pointer;animation:breathe 3.5s ease-in-out infinite;padding:0}
-#go svg{width:100%;height:100%}
+#go svg,#go img{width:100%;height:100%}
 @keyframes breathe{50%{transform:scale(1.05)}}
 #gear{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;width:64px;height:64px;z-index:4;display:grid;place-items:center;opacity:.35;touch-action:none}
 #gear svg{width:30px;height:30px}
@@ -90,28 +90,18 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
 <script>
 {
 const $=i=>document.getElementById(i);
-const E='#3D4A55';
-// ---- dibujos (paleta común, planos, sin contorno negro) ----
-const shine=(x=36,y=34)=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="5" fill="#fff" opacity=".35" transform="rotate(-30 ${x} ${y})"/>`;
-const svg=(inner)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
-const eyes=(y=52,dx=12)=>`<circle cx="${50-dx}" cy="${y}" r="4.5" fill="${E}"/><circle cx="${50+dx}" cy="${y}" r="4.5" fill="${E}"/>`;
+// Dibujos: Microsoft Fluent Emoji (licencia MIT), en ../img/
+const img=(f,style='')=>`<img src="../img/${f}.svg" alt="" draggable="false"${style?` style="${style}"`:''}>`;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+// los globos vienen en rojo: se tiñen al color de la ronda
+const HUE={'#E7766A':0,'#F2A65A':35,'#7FB7D9':200,'#E58FA6':-25,'#9CCB86':100,'#B9A3E3':255};
 const DRAW={
- manzana:c=>svg(`<path d="M50 30C30 18 10 30 12 55C14 80 32 94 50 88C68 94 86 80 88 55C90 30 70 18 50 30Z" fill="#E7766A"/><path d="M50 30C50 20 52 12 56 8" stroke="#7A5233" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 18C62 8 76 10 78 14C72 22 60 24 54 18Z" fill="#86B872"/>${shine(32,44)}`),
- naranja:c=>svg(`<circle cx="50" cy="56" r="36" fill="#F2A65A"/><path d="M50 22C54 12 66 10 72 14C66 22 56 24 50 22Z" fill="#86B872"/><circle cx="50" cy="22" r="3" fill="#7A5233"/>${shine(34,42)}`),
- pera:c=>svg(`<path d="M50 14C40 14 38 26 38 36C38 44 22 52 22 70C22 86 36 94 50 94C64 94 78 86 78 70C78 52 62 44 62 36C62 26 60 14 50 14Z" fill="#9CCB86"/><path d="M50 14C50 8 52 4 55 2" stroke="#7A5233" stroke-width="4" fill="none" stroke-linecap="round"/>${shine(36,62)}`),
- frutilla:c=>svg(`<path d="M18 34C18 26 30 22 50 22C70 22 82 26 82 34C82 58 62 92 50 92C38 92 18 58 18 34Z" fill="#E7766A"/><path d="M30 26L36 12L46 22L50 8L54 22L64 12L70 26Z" fill="#86B872"/><g fill="#F6D27A"><circle cx="36" cy="42" r="2.5"/><circle cx="52" cy="40" r="2.5"/><circle cx="66" cy="44" r="2.5"/><circle cx="42" cy="56" r="2.5"/><circle cx="58" cy="58" r="2.5"/><circle cx="50" cy="72" r="2.5"/></g>`),
- dino:c=>svg(`<path d="M42 48L47 34L54 46ZM53 46L59 32L65 47Z" fill="${c}"/><path d="M42 48L47 34L54 46ZM53 46L59 32L65 47Z" fill="#000" opacity=".12"/><path d="M14 70Q6 68 2 74Q12 58 30 58Q40 44 58 46L62 30Q64 18 76 18Q90 18 90 28Q90 36 80 36L72 36L72 52Q80 62 76 74L70 74L68 88L60 88L60 76L42 76L42 88L34 88L34 74Q24 74 14 70Z" fill="${c}"/><circle cx="80" cy="25" r="3.5" fill="${E}"/>${shine(46,56)}`),
- globo:c=>svg(`<ellipse cx="50" cy="38" rx="27" ry="32" fill="${c}"/><path d="M46 69L54 69L50 75Z" fill="${c}"/><path d="M50 75C44 84 56 90 48 99" stroke="#9AA2B8" stroke-width="2" fill="none"/>${shine(40,24)}`),
- pez:c=>svg(`<path d="M74 50L96 32L96 68Z" fill="${c}"/><ellipse cx="46" cy="50" rx="34" ry="24" fill="${c}"/><path d="M40 28Q50 16 60 28Z" fill="${c}"/><circle cx="28" cy="46" r="4.5" fill="${E}"/><path d="M50 40Q56 50 50 60" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/>${shine(34,36)}`),
- perro:c=>svg(`<ellipse cx="24" cy="50" rx="11" ry="22" fill="#7A5233"/><ellipse cx="76" cy="50" rx="11" ry="22" fill="#7A5233"/><circle cx="50" cy="55" r="30" fill="#F2A65A"/>${eyes()}<ellipse cx="50" cy="66" rx="7" ry="5" fill="${E}"/>${shine()}`),
- gato:c=>svg(`<path d="M24 40L28 14L46 32ZM76 40L72 14L54 32Z" fill="#B9A3E3"/><circle cx="50" cy="55" r="30" fill="#B9A3E3"/>${eyes()}<path d="M46 63h8l-4 5z" fill="#E58FA6"/>${shine()}`),
- conejo:c=>svg(`<ellipse cx="38" cy="22" rx="8" ry="20" fill="#fff"/><ellipse cx="62" cy="22" rx="8" ry="20" fill="#fff"/><ellipse cx="38" cy="22" rx="4" ry="14" fill="#E58FA6"/><ellipse cx="62" cy="22" rx="4" ry="14" fill="#E58FA6"/><circle cx="50" cy="60" r="28" fill="#fff"/>${eyes(58)}<circle cx="50" cy="70" r="4" fill="#E58FA6"/>`),
- oso:c=>svg(`<circle cx="27" cy="32" r="11" fill="#7A5233"/><circle cx="73" cy="32" r="11" fill="#7A5233"/><circle cx="50" cy="55" r="30" fill="#7A5233"/><ellipse cx="50" cy="66" rx="13" ry="10" fill="#F2A65A"/><circle cx="38" cy="50" r="4.5" fill="#F7F5F0"/><circle cx="62" cy="50" r="4.5" fill="#F7F5F0"/><ellipse cx="50" cy="63" rx="5" ry="4" fill="${E}"/>${shine()}`),
- pollito:c=>svg(`<circle cx="50" cy="55" r="30" fill="#F6D27A"/><path d="M46 26q4-10 8 0" fill="#F6D27A"/>${eyes(50)}<path d="M42 60h16l-8 9z" fill="#F2A65A"/>${shine()}`),
- rana:c=>svg(`<circle cx="32" cy="34" r="12" fill="#86B872"/><circle cx="68" cy="34" r="12" fill="#86B872"/><ellipse cx="50" cy="58" rx="34" ry="26" fill="#86B872"/><circle cx="32" cy="34" r="5" fill="${E}"/><circle cx="68" cy="34" r="5" fill="${E}"/><path d="M34 64q16 12 32 0" stroke="${E}" stroke-width="4" fill="none" stroke-linecap="round"/>${shine(40,50)}`),
- leon:c=>svg(`<circle cx="50" cy="52" r="40" fill="#F2A65A"/><circle cx="50" cy="55" r="27" fill="#F6D27A"/>${eyes()}<ellipse cx="50" cy="65" rx="6" ry="4" fill="#7A5233"/>`),
- tortuga:c=>svg(`<ellipse cx="50" cy="60" rx="34" ry="22" fill="#86B872"/><circle cx="50" cy="30" r="14" fill="#9CCB86"/><circle cx="45" cy="28" r="3.5" fill="${E}"/><circle cx="55" cy="28" r="3.5" fill="${E}"/><path d="M34 60h32M50 44v32" stroke="#9CCB86" stroke-width="4"/>`),
- elefante:c=>svg(`<ellipse cx="22" cy="50" rx="16" ry="20" fill="#B9A3E3"/><ellipse cx="78" cy="50" rx="16" ry="20" fill="#B9A3E3"/><circle cx="50" cy="48" r="26" fill="#C9B9EA"/><path d="M44 60q0 26 10 26q4 0 4-6q-6 0-6-20z" fill="#C9B9EA"/>${eyes(44,11)}`)
+ manzana:()=>img('manzana'), naranja:()=>img('naranja'), pera:()=>img('pera'), frutilla:()=>img('frutilla'),
+ dino:()=>img(pick(['dino1','dino2'])),
+ globo:c=>img('globo',`filter:hue-rotate(${HUE[c]||0}deg)`),
+ pez:()=>img(pick(['pez1','pez2'])),
+ perro:()=>img('perro'), gato:()=>img('gato'), conejo:()=>img('conejo'), oso:()=>img('oso'), pollito:()=>img('pollito'),
+ rana:()=>img('rana'), leon:()=>img('leon'), tortuga:()=>img('tortuga'), elefante:()=>img('elefante')
 };
 const PAL=['#E7766A','#F2A65A','#7FB7D9','#E58FA6','#9CCB86','#B9A3E3'];
 // tipo: [clave dibujo, singular, plural, género, color de número grande]
