@@ -29,3 +29,15 @@ Si se agrega una frase a un juego, correrlo de nuevo y subir VERSION en `sw.js`.
 - Modelo: [F5-Spanish](https://huggingface.co/jpgallegoar/F5-Spanish), CC BY-NC 4.0 (uso no comercial).
 - Voz de referencia (`referencia.wav`): hablante 7508 del corpus de español argentino de Google
   (OpenSLR 61, vía `ylacombe/google-argentinian-spanish`), CC BY-SA 4.0.
+
+## Voz molde (una voz de la familia)
+
+En vez de la locutora, el modelo puede imitar a alguien de la familia a partir de una nota de
+voz de ~20 s leyendo, con el tono con que se le habla a la nena:
+
+> ¡Hola, mi amor! ¿Contamos las manzanas? ¡Una, dos, tres! ¡Muy bien! ¡Mirá el pollito! ¿Vamos a la playa?
+> ¡Qué lindo! ¿Dónde está el osito? ¡Ahí está! Había una vez tres chanchitos. ¡Llegó el lobo! ¿Descansamos un ratito?
+
+El molde (≤ 12 s) se arma con frases sueltas de esa nota y su texto exacto. En una Mac con chip M
+`generar-mac.sh` hace todo (molde + 338 frases en ~20-30 min) y deja un zip; la grabación nunca
+se sube al repo.
