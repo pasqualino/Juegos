@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Los tres chanchitos</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#DDEEF5">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Juegos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--ink:#4A3D3A;--acc:#5E8C86}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font:600 18px/1.4 "Nunito",system-ui,sans-serif;touch-action:none;overscroll-behavior:none;background:#C9E2B6}
+img{-webkit-user-drag:none;pointer-events:none}
+/* fondo: el mismo cielo y lomas en acuarela, estirado para cubrir pantallas más altas o más anchas */
+#bg{position:fixed;inset:0;background:#DDEEF5 url(fondo.webp) center/cover no-repeat}
+#stage{position:fixed;left:50%;top:50%;width:1024px;height:768px;transform-origin:0 0}
+.actor{position:absolute;left:0;top:0;will-change:transform,opacity}
+.actor>img,.actor>.part{position:absolute;left:0;top:0;width:100%;height:100%}
+.part>img{position:absolute;left:0;top:0;width:100%;height:100%}
+.slot{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:rgba(255,253,247,.88);box-shadow:0 2px 10px rgba(74,61,58,.10);display:grid;place-items:center;transition:transform .35s ease,opacity .4s ease;touch-action:none}
+.slot img{width:120px;height:120px;transition:opacity .3s}
+.slot.empty img{opacity:0}
+.slot.off{opacity:0;transform:scale(.6);pointer-events:none}
+.slot.on{transform:scale(1.07)}
+.num{position:absolute;font:800 96px/1 "Baloo 2",system-ui,sans-serif;color:var(--nc);-webkit-text-stroke:.14em #fff;paint-order:stroke fill;text-shadow:0 .05em .1em rgba(46,52,56,.14);transform:translate(-50%,-100%);pointer-events:none}
+#cap{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));max-width:min(62vw,640px);padding:10px 20px;border-radius:24px;background:rgba(251,246,236,.92);color:#4A3D3A;font:700 clamp(17px,2.4vmin,23px)/1.3 "Nunito",system-ui,sans-serif;z-index:4;opacity:0;transition:opacity .5s;pointer-events:none}
+#cap.on{opacity:1}
+#start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:#FBF6EC}
+#go{position:relative;width:min(48vmin,300px);aspect-ratio:1;border:0;padding:0;border-radius:50%;cursor:pointer;background:#fff;display:block}
+#rest{position:fixed;inset:0;z-index:5;display:none;place-items:center;background:#F3ECF7;color:#4A3D5C;text-align:center}
+#rest.on{display:grid}
+#rest h2{font:800 clamp(34px,6vmin,56px) "Baloo 2",system-ui,sans-serif;margin:20px 0 0}
+#menu{position:fixed;inset:0;z-index:6;display:none;background:#F7F5F0;color:#2E3438;overflow:auto;touch-action:pan-y;user-select:auto;-webkit-user-select:auto}
+#menu.on{display:block}
+#menu .in{max-width:680px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 20px 40px}
+h1{font:800 34px/1.1 "Baloo 2",system-ui,sans-serif;margin:0 0 6px}
+h2.s{font:700 22px "Baloo 2",system-ui,sans-serif;margin:28px 0 6px}
+p.note{margin:4px 0 0;font-size:15px;opacity:.75}
+label.t{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;background:#fff;border-radius:14px;margin:8px 0;font-size:18px}
+label.t input{width:28px;height:28px;accent-color:var(--acc)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #d9d4c8;background:#fff;color:inherit;font:700 16px "Nunito",system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center}
+.btn.main{background:var(--acc);color:#fff;border:0;font-size:18px;padding:0 24px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="stage"></div>
+<div id="cap"></div>
+<div id="rest"><div><img src="../img/sol.svg" alt="" width="200" height="200" style="display:block;margin:0 auto"><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
+<div id="start"><button id="go" aria-label="Empezar"></button></div>
+<div id="menu"><div class="in">
+ <h1>Ajustes de Los tres chanchitos</h1>
+ <p class="note">Sonidos, descanso y voces de la familia están en los Ajustes del menú principal (engranaje de arriba a la derecha, mantener apretado).</p>
+ <h2 class="s">Cuento</h2>
+ <p class="note">Ustedes cuentan el cuento y ella hace una cosa en cada parte: tocar los chanchitos para contarlos, llevar la paja, los palos y los ladrillos a cada casita, tocar al lobo para que sople, prender el fuego de la chimenea y tirarle agua al lobo cuando se le quema la cola. Nada se puede hacer mal: si no toca, el cuento espera.</p>
+ <label class="t">Mostrar arriba una frase de guía para contar <input type="checkbox" id="optTexto"></label>
+ <label class="t">Voz que dice la frase de guía <input type="checkbox" id="optVoz"></label>
+ <p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><button class="btn main" id="back">Volver al cuento</button><button class="btn" id="again">Empezar el cuento de nuevo</button><a class="btn" href="../" style="text-decoration:none">Elegir otro juego</a></p>
+</div></div>
+<script src="../comun.js"></script>
+<script src="../anim.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const IMG=n=>`../img/${n}.svg`;
+const stage=$('stage');
+
+// ---- opciones ----
+const opt={texto:true,voz:true};
+try{Object.assign(opt,JSON.parse(localStorage.getItem('chanchitos.opt')||'{}'))}catch(e){}
+const saveOpt=()=>{try{localStorage.setItem('chanchitos.opt',JSON.stringify(opt))}catch(e){}};
+
+// ---- tamaño: el escenario de 1024x768 se ajusta a la pantalla ----
+let K=1;
+function fit(){K=Math.min(innerWidth/1024,innerHeight/768);stage.style.transform=`scale(${K}) translate(-512px,-384px)`}
+addEventListener('resize',fit);fit();
+const toStage=e=>{const r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/K,y:(e.clientY-r.top)/K}};
+
+// ---- sonidos suaves (WebAudio, sin archivos) ----
+let ac=null;
+const on=()=>ac&&Comun.opt.sonidos;
+function tone(f,when,dur,vol,type='sine',f2){
+ if(!on())return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.03)}
+let noiseBuf=null;
+function noise(dur,vol,f0,f1,q=1.2,when=0){
+ if(!on())return;if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const t=ac.currentTime+when,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+ s.buffer=noiseBuf;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.3);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ s.connect(f).connect(g).connect(ac.destination);s.start(t);s.stop(t+dur+.05)}
+const SND={
+ plop(){tone(520,0,.18,.09,'sine',260)},
+ chime(){[523.25,659.25,783.99].forEach((f,i)=>tone(f,i*.13,.6,.08))},
+ oink(){tone(210,0,.12,.07,'triangle',150);tone(200,.15,.14,.07,'triangle',140)},
+ fuu(){noise(1.4,.16,500,1400,.8);noise(1.2,.08,1800,700,1.5,.15)},
+ toc(){tone(170,0,.12,.14);tone(160,.22,.12,.14)},
+ boing(){tone(260,0,.45,.08,'sine',780)},
+ ay(){tone(700,0,.18,.07,'triangle',900);tone(900,.2,.3,.07,'triangle',600)},
+ fuego(){noise(.6,.06,300,900,.7)},
+ splash(){noise(.5,.14,2500,500,.6);tone(400,.05,.2,.04,'sine',200)},
+ uf(){tone(330,0,.5,.05,'sine',220)},
+ fiesta(){[523.25,587.33,659.25,783.99,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.16,.35,.07))}
+};
+
+// ---- voz: frase de guía (la cuentan papá o mamá; esto solo acompaña) ----
+const WORDS=[
+ {k:'inicio',say:'Había una vez tres chanchitos.',img:'chancho'},
+ {k:'contar',say:'¿Contamos los chanchitos?',img:'chancho'},
+ {k:'uno',say:'¡Uno!',img:'chancho'},{k:'dos',say:'¡Dos!',img:'chancho'},{k:'tres',say:'¡Tres!',img:'chancho'},
+ {k:'paja',say:'El primer chanchito hace una casita de paja. ¡Llevá la paja!',img:'atado-paja'},
+ {k:'palos',say:'El segundo chanchito hace una casita de palos. ¡Llevá los palos!',img:'atado-palos'},
+ {k:'ladrillos',say:'El tercer chanchito hace una casita de ladrillos. ¡Llevá los ladrillos!',img:'ladrillo'},
+ {k:'casa',say:'¡Qué linda casita!',img:'casa-paja'},
+ {k:'lobo',say:'¡Llegó el lobo! Tocalo para que sople.',img:'lobo'},
+ {k:'sopla',say:'¡Soplaré y soplaré!',img:'soplido'},
+ {k:'volo',say:'¡Fuuu! ¡Se voló la casita!',img:'atado-paja'},
+ {k:'adentro',say:'¡Todos adentro de la casita de ladrillos!',img:'casa-ladrillos'},
+ {k:'toc',say:'Toc, toc. ¡Abran, chanchitos!',img:'lobo'},
+ {k:'nada',say:'¡No se mueve! Es muy fuerte.',img:'casa-ladrillos'},
+ {k:'techo',say:'El lobo se cansó de soplar y sube al techo.',img:'lobo'},
+ {k:'fuego',say:'¡Tocá el fuego para prender la chimenea!',img:'llama'},
+ {k:'cola',say:'¡Ay, ay, ay! ¡Se le quemó la cola!',img:'llama'},
+ {k:'agua',say:'¿Le tiramos agua? ¡Tocá el balde!',img:'balde'},
+ {k:'apago',say:'¡Splash! Uf… se apagó.',img:'gota'},
+ {k:'fin',say:'¡Colorín colorado, este cuento se ha terminado!',img:'chancho'},
+ {k:'descanso',say:'¡Muy bien! ¿Descansamos?',img:'sol'}];
+const recs={};
+Comun.voces('chanchitos',WORDS).then(r=>Object.assign(recs,r));
+let esVoice=null,current=null;
+function pickVoice(){const v=speechSynthesis.getVoices();
+ esVoice=v.find(x=>/es[-_]AR/i.test(x.lang))||v.find(x=>/es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(k){
+ const w=WORDS.find(x=>x.k===k);if(!w)return;
+ if(opt.texto){$('cap').textContent=w.say;$('cap').classList.add('on')}
+ if(!opt.voz)return;
+ if(current){try{current.pause()}catch(e){}current=null}
+ if(recs[k]){current=new Audio(recs[k]);current.play().catch(()=>{});return}
+ if(!('speechSynthesis' in window))return;
+ const u=new SpeechSynthesisUtterance(w.say);u.lang=esVoice?.lang||'es-AR';if(esVoice)u.voice=esVoice;
+ u.rate=.88;u.pitch=1.1;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+const capOff=()=>$('cap').classList.remove('on');
+
+// ---- motor de animación: reloj propio (se detiene en pausa), actores, tweens, física ----
+let T=0,last=performance.now(),paused=true;
+const actors=new Set(),tweens=new Set(),waits=new Set(),bits=new Set(),ticks=new Set();
+const ease={lin:u=>u,io:u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,out:u=>1-Math.pow(1-u,3),in:u=>u*u,
+ back:u=>{const c=1.5;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)}};
+// Un actor: caja cuadrada de ancho w; (x,y) es el punto de apoyo (los pies), a `foot` de alto de la caja.
+function actor(srcs,w,o={}){
+ const el=document.createElement('div');el.className='actor';el.style.width=el.style.height=w+'px';
+ (Array.isArray(srcs)?srcs:[srcs]).forEach(s=>{if(typeof s==='string'){const im=new Image();im.src=IMG(s);im.alt='';el.appendChild(im)}else el.appendChild(s)});
+ const a=Object.assign({el,w,x:0,y:0,s:1,sx:1,sy:1,r:0,fx:1,o:1,foot:.9,loop:null,z:1},o);
+ el.style.transformOrigin=`50% ${a.foot*100}%`;el.style.zIndex=a.z;
+ (o.parent||stage).appendChild(el);actors.add(a);draw(a);return a}
+function draw(a){
+ const L=a.loop?a.loop(T/1000,a):null;
+ const x=a.x+(L?.dx||0),y=a.y+(L?.dy||0),r=a.r+(L?.dr||0),sx=a.s*a.sx*a.fx*(L?.sx||1),sy=a.s*a.sy*(L?.sy||1);
+ a.el.style.transform=`translate(${x-a.w/2}px,${y-a.foot*a.w}px) rotate(${r}deg) scale(${sx},${sy})`;
+ a.el.style.opacity=a.o}
+function kill(a){actors.delete(a);a.el.remove();for(const t of tweens)if(t.a===a)tweens.delete(t)}
+function tween(a,to,dur,e='io',arc=0){
+ return new Promise(res=>{const from={};for(const k in to)from[k]=a[k];
+  for(const t of tweens)if(t.a===a)for(const k in to)delete t.to[k];
+  tweens.add({a,from,to,t0:T,dur,e:ease[e]||e,arc,res})})}
+const wait=ms=>new Promise(res=>waits.add({t:T+ms,res}));
+function step(dt){
+ for(const t of tweens){const u=Math.min(1,(T-t.t0)/t.dur),v=t.e(u);
+  for(const k in t.to)t.a[k]=t.from[k]+(t.to[k]-t.from[k])*v;
+  if(t.arc&&'y' in t.to)t.a.y-=Math.sin(u*Math.PI)*t.arc;
+  if(u>=1){tweens.delete(t);t.res()}}
+ for(const w of waits)if(T>=w.t){waits.delete(w);w.res()}
+ for(const b of bits){ // piezas que vuelan con el soplido: arrastre del aire, gravedad suave, se apoyan en el pasto
+  if(!b.landed){b.vx*=Math.exp(-1.6*dt);b.vy=b.vy*Math.exp(-1.6*dt)+240*dt;b.vr*=Math.exp(-1.2*dt);
+   b.a.x+=b.vx*dt+Math.sin(T/380+b.ph)*18*dt;b.a.y+=b.vy*dt;b.a.r+=b.vr*dt;
+   if(b.a.y>=b.gy&&b.vy>0){b.a.y=b.gy;b.landed=true}}
+  else{b.vx*=Math.exp(-6*dt);b.a.x+=b.vx*dt}}
+ for(const f of ticks)f(dt);
+}
+function frame(t){const dt=Math.min(50,t-last);last=t;if(!paused){T+=dt;step(dt/1000)}for(const a of actors)draw(a);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+// vaivenes que se suman al actor
+const breathe=(amp=.015,sp=2.2,ph=Math.random()*6)=>t=>({sy:1+Math.sin(t*sp+ph)*amp});
+const hopLoop=(h=40,sp=5,sway=0)=>t=>({dy:-Math.abs(Math.sin(t*sp))*h,dr:Math.sin(t*sp)*sway});
+
+// ---- toques de la nena ----
+// Espera un toque sobre el actor (círculo de toque generoso). Si tarda, una pista suave (y la frase otra vez).
+function tapOn(a,{r=150,cy=.5,hint=null}={}){
+ return new Promise(res=>{
+  let hintT=setInterval(()=>{if(paused)return;Calma.contento(a.el,{grados:4});if(hint)say(hint)},9000);
+  const h=e=>{if(paused||busyDrag)return;const p=toStage(e),cx=a.x,cY=a.y-a.w*a.s*cy;
+   if(Math.hypot(p.x-cx,p.y-cY)<r){removeEventListener('pointerdown',h);clearInterval(hintT);res()}};
+  addEventListener('pointerdown',h)})}
+// Ranuras: círculos a la derecha con la cosa adentro. Se puede arrastrar a la casa o tocar (va sola).
+function slot(name,x,y){const d=document.createElement('div');d.className='slot off';d.style.left=x+'px';d.style.top=y+'px';
+ d.innerHTML=`<img src="${IMG(name)}" alt="">`;stage.appendChild(d);requestAnimationFrame(()=>d.classList.remove('off'));d.cx=x;d.cy=y;d.name=name;return d}
+function slotOut(d){d.classList.add('off');setTimeout(()=>d.remove(),500)}
+let busyDrag=false;
+// Deja que la nena lleve cada cosa de las ranuras a su lugar. targets: [{x,y,w,r}] en el escenario.
+function bring(slots,targets,{near,hint}){
+ return new Promise(res=>{
+  let n=0;const placed=[];
+  const hintT=setInterval(()=>{if(paused||busyDrag)return;const d=slots.find(s=>!s.done);if(d){Calma.contento(d,{grados:6});if(hint)say(hint)}},10000);
+  slots.forEach(d=>{
+   d.addEventListener('pointerdown',e=>{
+    if(paused||d.done||busyDrag)return;e.preventDefault();ensureAudio();
+    busyDrag=true;d.classList.add('on');const p0=toStage(e);let moved=false;
+    const g=actor(d.name,140,{x:d.cx,y:d.cy+62,foot:.94,z:6});g.o=0;
+    try{d.setPointerCapture(e.pointerId)}catch(_){}
+    const mv=ev=>{const p=toStage(ev);if(!moved&&Math.hypot(p.x-p0.x,p.y-p0.y)>14){moved=true;d.classList.add('empty');g.o=1;g.s=1.15}
+     if(moved){g.x=p.x;g.y=p.y+62}};
+    const up=ev=>{d.removeEventListener('pointermove',mv);d.removeEventListener('pointerup',up);d.removeEventListener('pointercancel',up);
+     d.classList.remove('on');busyDrag=false;const p=toStage(ev);
+     const ok=!moved||(ev.type==='pointerup'&&Math.hypot(p.x-near.x,p.y-near.y)<near.r);
+     if(ok){d.done=true;d.classList.add('empty');g.o=1;const t=targets[n++];
+      tween(g,{x:t.x,y:t.y,s:t.w/140,r:t.r||0},520,'out',moved?40:120).then(()=>{SND.plop();Calma.contento(g.el,{grados:5});placed.push(g);
+       if(placed.length===slots.length){clearInterval(hintT);res(placed)}})}
+     else{tween(g,{x:d.cx,y:d.cy+62,s:1},380,'out').then(()=>{kill(g);d.classList.remove('empty')})}};
+    d.addEventListener('pointermove',mv);d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
+   })})})}
+
+// ---- personajes ----
+const GROUND=650;
+function pig(x,w=150){const a=actor('chancho',w,{x,y:GROUND,foot:.888,z:3});a.loop=breathe();return a}
+// Lobo: cuerpo + cola (la cola gira sobre su base y lleva la llamita cuando se quema)
+function wolf(x){
+ const tail=document.createElement('div');tail.className='part';
+ tail.innerHTML=`<img src="${IMG('lobo-cola')}" alt="">`;
+ tail.style.transformOrigin='64.4% 76.2%';
+ const fl=new Image();fl.src=IMG('llama');fl.alt='';
+ Object.assign(fl.style,{position:'absolute',width:'26%',height:'26%',left:'69.5%',top:'27%',opacity:0,transformOrigin:'50% 88%'});
+ tail.appendChild(fl);
+ const body=new Image();body.src=IMG('lobo-cuerpo');body.alt='';
+ const a=actor([tail,body],280,{x,y:GROUND,foot:.894,z:4});
+ a.tail=tail;a.flame=fl;a.loop=breathe(.012,2);a.wag=0;a.fire=0;
+ ticks.add(()=>{const t=T/1000;tail.style.transform=`rotate(${Math.sin(t*(a.fire?9:2.5))*(a.fire?14:5)}deg)`;
+  fl.style.opacity=a.fire;fl.style.transform=`scale(${a.fire*(0.9+Math.sin(t*14)*.12)}) rotate(${Math.sin(t*9)*8}deg)`});
+ return a}
+// soplido: nubecitas que salen de la boca del lobo hacia la izquierda
+async function blow(w,{toX=300,dur=1500,shake=null}={}){
+ SND.fuu();say('sopla');
+ await tween(w,{s:1.12,r:5},650,'out');
+ tween(w,{s:.96,sx:1.12,r:-6},260,'out');
+ const n=8;
+ for(let i=0;i<n;i++){
+  const p=actor('soplido',130,{x:w.x-60,y:w.y-150,foot:.6,z:5,fx:-1,o:0});
+  tween(p,{o:.95},200);tween(p,{x:toX+(i%3-1)*30,y:w.y-150+(i%3-1)*70,s:1.6},1100,'out').then(()=>tween(p,{o:0},300).then(()=>kill(p)));
+  if(shake&&i===2)shake();
+  await wait(dur/n)}
+ await tween(w,{s:1,sx:1,r:0},500,'io');
+}
+// la casa se rompe en piezas que vuelan con el aire y se apoyan en el pasto
+function scatter(house,piece,n){
+ const out=[];
+ for(let i=0;i<n;i++){
+  const a=actor(piece,60+Math.random()*40,{x:house.x+(Math.random()-.5)*house.w*.6,y:house.y-Math.random()*house.w*.6,foot:.5,z:5,r:Math.random()*60-30});
+  const b={a,vx:-(180+Math.random()*420),vy:-(90+Math.random()*360),vr:(Math.random()-.5)*500,ph:Math.random()*6,gy:GROUND+Math.random()*80-20,landed:false};
+  bits.add(b);out.push(b)}
+ return out}
+function shakeLoop(a,amp=4){a.loop=t=>({dr:Math.sin(t*40)*amp,dx:Math.sin(t*33)*amp})}
+function num(n,x,y){const NUMC=['','#E7766A','#F2A65A','#EDBE45'];const d=document.createElement('div');d.className='num';d.textContent=n;
+ d.style.setProperty('--nc',NUMC[n]);d.style.left=x+'px';d.style.top=y+'px';d.style.zIndex=6;stage.appendChild(d);Calma.pop(d);return d}
+async function clearAll(){
+ const els=[...actors].map(a=>a.el).concat([...stage.querySelectorAll('.num,.slot,.glow')]);
+ await Calma.salir(els,{dur:500});
+ for(const a of[...actors])kill(a);bits.clear();stage.innerHTML='';}
+
+// ---- el cuento ----
+const P=[]; // los tres chanchitos (se van sumando)
+async function escena1(){
+ const xs=[290,510,730];
+ xs.forEach((x,i)=>{const p=pig(x,[210,190,175][i]);p.o=0;tween(p,{o:1},600)});
+ const pigs=[...actors];
+ say('inicio');await wait(2600);say('contar');
+ let c=0;const done=new Set();
+ await new Promise(res=>{
+  const h=e=>{if(paused)return;ensureAudio();const p=toStage(e);
+   const hit=pigs.find(a=>!done.has(a)&&Math.hypot(p.x-a.x,p.y-(a.y-a.w*.45))<120);
+   if(!hit)return;done.add(hit);c++;SND.oink();tween(hit,{y:GROUND},360,'out',50);
+   num(c,hit.x,hit.y-hit.w*.95);say(['','uno','dos','tres'][c]);
+   if(c===3){removeEventListener('pointerdown',h);res()}};
+  addEventListener('pointerdown',h)});
+ SND.chime();await wait(2200);
+ await clearAll();
+}
+// una casita: la nena trae 3 cosas, aparece la casa
+async function construir(nombre,pieza,casa,quien,hint){
+ const X=540,W=450;
+ const ghost=actor(casa,W,{x:X,y:GROUND+20,foot:.881,z:2,o:0});ghost.el.style.filter='grayscale(1)';tween(ghost,{o:.18},600);
+ const ps=quien.map((w,i)=>{const p=pig([255,165,75][i],[175,165,155][w]);p.o=0;tween(p,{o:1},500);return p});
+ const sl=[slot(pieza,900,200),slot(pieza,900,385),slot(pieza,900,570)];
+ say(nombre);
+ const placed=await bring(sl,[{x:X-110,y:GROUND+10,w:130,r:-6},{x:X,y:GROUND+10,w:130},{x:X+110,y:GROUND+10,w:130,r:6}],{near:{x:X,y:GROUND-140,r:260},hint:nombre});
+ sl.forEach(slotOut);
+ await wait(250);
+ const house=actor(casa,W,{x:X,y:GROUND+20,foot:.881,z:2,o:0,s:.85});
+ placed.forEach(g=>tween(g,{o:0,s:g.s*.7},400).then(()=>kill(g)));
+ tween(ghost,{o:0},300).then(()=>kill(ghost));
+ tween(house,{o:1},350);await tween(house,{s:1},600,'back');
+ SND.chime();say('casa');ps.forEach(p=>Calma.contento(p.el,{grados:6}));
+ await wait(1800);
+ return {house,ps,X}}
+async function lobo(house,ps,piece,nPieces){
+ const w=wolf(1150);w.loop=hopLoop(14,6);
+ await tween(w,{x:830},1300,'out');w.loop=breathe(.012,2);
+ say('lobo');
+ await tapOn(w,{r:170,cy:.45,hint:'lobo'});ensureAudio();
+ await blow(w,{toX:house.x,shake:()=>shakeLoop(house,3)});
+ house.loop=null;
+ // ¡se rompe!
+ tween(house,{o:0,s:1.05},250).then(()=>kill(house));
+ scatter(house,piece,nPieces);
+ say('volo');
+ for(const p of ps){p.loop=hopLoop(30,9,6);tween(p,{x:-200},1700,'in')}
+ await wait(1300);
+ w.loop=t=>({dr:Math.sin(t*4)*5});
+ await wait(2000);
+ for(const p of ps)kill(p);
+ await clearAll();
+}
+async function escena2(){const {house,ps}=await construir('paja','atado-paja','casa-paja',[0]);await lobo(house,ps,'atado-paja',12)}
+async function escena3(){const {house,ps}=await construir('palos','atado-palos','casa-palos',[1,0]);await lobo(house,ps,'atado-palos',10)}
+async function escena4(){
+ const {house,ps,X}=await construir('ladrillos','ladrillo','casa-ladrillos',[2,1,0]);
+ // todos adentro
+ say('adentro');
+ const door={x:X,y:GROUND+2};
+ for(const p of ps){p.loop=hopLoop(16,8);tween(p,{x:door.x,s:.55},1400,'io').then(()=>tween(p,{o:0},300))}
+ await wait(1900);ps.forEach(p=>kill(p));
+ const w=wolf(1150);w.loop=hopLoop(14,6);
+ await tween(w,{x:790},1300,'out');w.loop=breathe(.012,2);
+ await wait(300);say('toc');SND.toc();await wait(700);SND.toc();await wait(1700);
+ say('lobo');
+ for(let k=0;k<2;k++){
+  await tapOn(w,{r:170,cy:.45,hint:'lobo'});
+  await blow(w,{toX:X+160,shake:()=>Calma.contento(house.el,{grados:1})});
+  say('nada');await wait(1600);
+ }
+ await final(w,house,X);
+}
+async function final(w,house,X){
+ // el lobo se cansa y sube al techo
+ w.loop=t=>({sy:.94+Math.sin(t*2)*.01,dr:Math.sin(t*1.5)*3});SND.uf();say('techo');await wait(2600);
+ const W=house.w,left=X-W/2,top=house.y-.881*W;
+ const chim={x:left+(223+10)/320*W,y:top+(70+10)/320*W};
+ w.loop=null;await tween(w,{x:chim.x,y:chim.y,s:.72},1100,'io',170);
+ w.loop=breathe(.012,2);
+ // ella prende el fuego
+ const fs=slot('llama',900,300);say('fuego');
+ await new Promise(res=>{const h=e=>{if(paused)return;const p=toStage(e);if(Math.hypot(p.x-fs.cx,p.y-fs.cy)<95){removeEventListener('pointerdown',h);clearInterval(ht);res()}};
+  const ht=setInterval(()=>{if(!paused){Calma.contento(fs,{grados:6});say('fuego')}},10000);addEventListener('pointerdown',h)});
+ ensureAudio();fs.classList.add('empty');
+ const win={x:left+(98+10)/320*W,y:top+(216+10)/320*W};
+ const f=actor('llama',140,{x:fs.cx,y:fs.cy+60,foot:.875,z:6});
+ await tween(f,{x:win.x,y:win.y-2,s:.28},700,'out',110);slotOut(fs);SND.fuego();
+ const glow=document.createElement('div');glow.className='glow';
+ Object.assign(glow.style,{position:'absolute',left:win.x-26+'px',top:win.y-44+'px',width:'52px',height:'46px',borderRadius:'8px',background:'#F6B35A',opacity:.45,mixBlendMode:'multiply',zIndex:2});
+ stage.appendChild(glow);f.z=3;f.el.style.zIndex=3;f.loop=t=>({sx:1+Math.sin(t*9)*.08,sy:1+Math.sin(t*7)*.1});
+ await wait(700);
+ // baja por la chimenea (se esconde detrás de la chimenea con un recorte)
+ const clipY=chim.y;
+ w.el.style.clipPath='inset(-200px -200px 0 -200px)';
+ tween(w,{sx:.7},300);
+ const clipTick=()=>{const S=(w.s*w.sy)||1,ly=w.foot*w.w+(clipY-w.y)/S;
+  w.el.style.clipPath=`inset(-200px -400px ${Math.max(0,w.w-ly)}px -400px)`};
+ ticks.add(clipTick);
+ await tween(w,{y:chim.y+190},900,'in');
+ await wait(700);house.loop=t=>({dr:Math.sin(t*50)*1.2});SND.ay();
+ await wait(500);house.loop=null;
+ // ¡sale disparado con la cola prendida!
+ w.fire=1;
+ await tween(w,{y:chim.y-60,sx:1},450,'out');
+ ticks.delete(clipTick);w.el.style.clipPath='';
+ say('cola');SND.boing();
+ await tween(w,{x:800,y:GROUND,s:1},900,'in',120);
+ // salta con la cola prendida hasta que ella tira agua
+ w.loop=t=>({dy:-Math.abs(Math.sin(t*5))*45,dr:Math.sin(t*5)*8,dx:Math.sin(t*2.2)*40});
+ const ayT=setInterval(()=>{if(!paused)SND.ay()},2600);
+ await wait(2500);
+ const bs=slot('balde',900,250);say('agua');
+ await new Promise(res=>{const h=e=>{if(paused)return;const p=toStage(e);if(Math.hypot(p.x-bs.cx,p.y-bs.cy)<95){removeEventListener('pointerdown',h);clearInterval(ht);res()}};
+  const ht=setInterval(()=>{if(!paused){Calma.contento(bs,{grados:6});say('agua')}},10000);addEventListener('pointerdown',h)});
+ ensureAudio();bs.classList.add('empty');
+ // el lobo se queda quieto para recibir el agua
+ const L=w.loop(T/1000);w.x+=L.dx;w.loop=null;tween(w,{r:0},300);
+ const tip={x:w.x-w.w/2+.825*w.w,y:w.y-w.foot*w.w+.5*w.w};
+ const b=actor('balde',130,{x:bs.cx,y:bs.cy+60,foot:.5,z:6});slotOut(bs);
+ await tween(b,{x:tip.x+85,y:tip.y-115},650,'out',80);
+ await tween(b,{r:-115},380,'out');
+ SND.splash();
+ for(let i=0;i<7;i++){const g=actor('gota',36,{x:tip.x+40+(i%2)*10,y:tip.y-105,foot:.5,z:6});
+  tween(g,{x:tip.x+(i%3-1)*8,y:tip.y+10},420,'in').then(()=>kill(g));await wait(70)}
+ clearInterval(ayT);
+ await wait(250);
+ // se apaga: humito
+ tween(w,{fire:0},400);
+ for(let i=0;i<3;i++){const h=actor('humo',80,{x:tip.x+(i-1)*20,y:tip.y,foot:.6,z:6,o:.9});
+  tween(h,{y:tip.y-120,s:1.8,o:0},1600,'out').then(()=>kill(h))}
+ tween(b,{o:0},500).then(()=>kill(b));
+ await wait(400);say('apago');SND.uf();
+ w.loop=t=>({sy:1-Math.max(0,Math.sin(t*1.6))*.05});
+ await wait(2600);
+ // se va despacito
+ w.loop=hopLoop(10,5,3);await tween(w,{x:1250},3200,'lin');kill(w);
+ // salen los chanchitos y festejan
+ const xs=[X-300,X-150,X+250];
+ const fin=xs.map((x,i)=>{const p=pig(X,[175,165,155][i]);p.s=.55;p.o=0;tween(p,{o:1},300);tween(p,{x,s:1},1100,'out',30);return p});
+ await wait(1200);SND.fiesta();say('fin');
+ fin.forEach((p,i)=>p.loop=t=>({dy:-Math.abs(Math.sin(t*4+i))*30,dr:Math.sin(t*4+i)*6}));
+ await wait(6500);
+ fin.forEach(p=>p.loop=breathe());
+}
+async function cuento(){
+ const desde=+(new URLSearchParams(location.search).get('escena')||1); // para probar una parte
+ if(desde<=1)await escena1();if(desde<=2)await escena2();if(desde<=3)await escena3();await escena4();
+ capOff();await wait(1500);
+ $('rest').classList.add('on');say('descanso');capOff();
+}
+
+// ---- empezar, pausa, ajustes ----
+function ensureAudio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+$('go').addEventListener('click',()=>{ensureAudio();if('speechSynthesis' in window)speechSynthesis.cancel();
+ const s=$('start');s.style.transition='opacity .4s';s.style.opacity=0;setTimeout(()=>s.remove(),400);
+ Comun.empezar();paused=false;cuento()});
+function openMenu(){paused=true;$('optTexto').checked=opt.texto;$('optVoz').checked=opt.voz;$('menu').classList.add('on')}
+$('back').addEventListener('click',()=>{$('menu').classList.remove('on');if(!$('start'))paused=false;Comun.empezar()});
+$('again').addEventListener('click',()=>location.reload());
+$('optTexto').onchange=e=>{opt.texto=e.target.checked;saveOpt();if(!opt.texto)capOff()};
+$('optVoz').onchange=e=>{opt.voz=e.target.checked;saveOpt()};
+Comun.esquina({juego:'chanchitos',ajustes:openMenu,pausar:()=>{paused=true},
+ seguir:()=>{if($('rest').classList.contains('on')){location.reload();return}if(!$('start')&&!$('menu').classList.contains('on'))paused=false}});
+Comun.icono($('go'),'chanchitos','12%');Calma.respirar($('go'));
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>e.preventDefault());
+window.__cuento={get T(){return T},actors,set paused(v){paused=v}};
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'})</script>
+</body>
+</html>

@@ -13,7 +13,8 @@
     { id: 'contar', nombre: 'Contamos', icono: 'manzana', color: '#EAF4F1' },
     { id: 'burbujas', nombre: 'Burbujas', icono: 'burbujas', color: '#E6F4FB' },
     { id: 'caminos', nombre: 'Caminitos', icono: 'perro', color: '#EEF6E8' },
-    { id: 'vestir', nombre: 'Vestimos al osito', icono: 'osito', color: '#F3ECF7' }
+    { id: 'vestir', nombre: 'Vestimos al osito', icono: 'osito', color: '#F3ECF7' },
+    { id: 'chanchitos', nombre: 'Los tres chanchitos', icono: 'chancho', color: '#DDEEF5' }
   ];
 
   // ---- dibujo de cada juego: el mismo en el menú y en la pantalla de empezar ----
@@ -24,7 +25,8 @@
     burbujas: I('burbujas', 'left:6%;top:4%;width:88%'),
     caminos: '<svg viewBox="0 0 100 100" style="inset:0;width:100%;height:100%"><path d="M14 78 Q30 20 60 50 T90 40" stroke="#C9E2BB" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M14 78 Q30 20 60 50 T90 40" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 5" fill="none" stroke-linecap="round"/></svg>' +
       I('perro', 'left:-2%;top:54%;width:40%') + I('casa', 'left:58%;top:2%;width:42%'),
-    vestir: I('osito', 'left:14%;top:12%;width:72%') + I('gorra', 'left:62%;top:-2%;width:36%') + I('paraguas', 'left:-2%;top:54%;width:40%')
+    vestir: I('osito', 'left:14%;top:12%;width:72%') + I('gorra', 'left:62%;top:-2%;width:36%') + I('paraguas', 'left:-2%;top:54%;width:40%'),
+    chanchitos: I('casa-ladrillos', 'left:30%;top:0;width:70%') + I('chancho', 'left:-2%;top:40%;width:52%') + I('lobo', 'left:58%;top:44%;width:44%')
   };
   // Pone el dibujo del juego dentro de `el` (que tiene que tener tamaño). inset: margen interno.
   function icono(el, juego, inset = '9%') {
