@@ -1,0 +1,14 @@
+/* Fondo común de todos los juegos (elegido por Marcos 2026-12-18: "nubes + lomas").
+   Cielo: el color pastel del juego (--bg) apenas más claro arriba, dos nubes tenues y quietas.
+   Piso: dos lomas suaves del mismo tono, un poco más oscuras (mezcla con --acc).
+   Va detrás de todo (body es el contexto de apilado, capas en z-index:-1), no recibe toques y no se mueve. */
+body{position:relative;z-index:0}
+body::before,body::after{content:"";position:fixed;left:0;right:0;z-index:-1;pointer-events:none}
+body::before{top:0;bottom:0;background:
+ url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20220%2090%22%3E%3Cfilter%20id%3D%22f%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222.5%22/%3E%3C/filter%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.55%22%20filter%3D%22url%28%23f%29%22%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2258%22%20r%3D%2230%22/%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%2242%22%20r%3D%2238%22/%3E%3Ccircle%20cx%3D%22148%22%20cy%3D%2255%22%20r%3D%2230%22/%3E%3Crect%20x%3D%2240%22%20y%3D%2255%22%20width%3D%22130%22%20height%3D%2233%22%20rx%3D%2216%22/%3E%3C/g%3E%3C/svg%3E") 10% 8%/min(200px,22vw) no-repeat,
+ url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20220%2090%22%3E%3Cfilter%20id%3D%22f%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222.5%22/%3E%3C/filter%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.55%22%20filter%3D%22url%28%23f%29%22%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2258%22%20r%3D%2230%22/%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%2242%22%20r%3D%2238%22/%3E%3Ccircle%20cx%3D%22148%22%20cy%3D%2255%22%20r%3D%2230%22/%3E%3Crect%20x%3D%2240%22%20y%3D%2255%22%20width%3D%22130%22%20height%3D%2233%22%20rx%3D%2216%22/%3E%3C/g%3E%3C/svg%3E") 80% 12%/min(240px,26vw) no-repeat,
+ linear-gradient(to bottom,rgba(255,255,255,.5),rgba(255,255,255,0) 60%)}
+body::after{bottom:0;height:24vh;
+ background:color-mix(in srgb,var(--bg,#EEF1FA),var(--acc,#6573A0) 18%);
+ transition:background-color .8s;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201000%20200%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill-opacity%3D%22.5%22%20d%3D%22M0%20120C200%2040%20380%2060%20520%20110S820%2060%201000%20100V200H0Z%22/%3E%3Cpath%20d%3D%22M0%20160C180%20110%20420%20100%20600%20150S880%20120%201000%20140V200H0Z%22/%3E%3C/svg%3E") bottom/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201000%20200%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill-opacity%3D%22.5%22%20d%3D%22M0%20120C200%2040%20380%2060%20520%20110S820%2060%201000%20100V200H0Z%22/%3E%3Cpath%20d%3D%22M0%20160C180%20110%20420%20100%20600%20150S880%20120%201000%20140V200H0Z%22/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
