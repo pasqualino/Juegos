@@ -12,8 +12,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:600 18px/1.4 "Nunito",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
 #stage{position:fixed;inset:0}
-.b{position:absolute;left:0;top:0;border-radius:50%;display:grid;place-items:center;will-change:transform;background:var(--c);opacity:.88;box-shadow:inset 0 0 0 4px rgba(255,255,255,.45)}
-.b::before{content:"";position:absolute;left:18%;top:14%;width:28%;height:20%;border-radius:50%;background:#fff;opacity:.35;transform:rotate(-30deg)}
+/* burbuja en acuarela: su color + textura pintada (brillo, manchas, línea de lápiz) y borde irregular (img/fondo/, herramientas/acuarela/fondo.py) */
+.b{position:absolute;left:0;top:0;border-radius:50%;display:grid;place-items:center;will-change:transform;background:url(../img/fondo/burbuja-textura.webp) center/100% 100%,var(--c);opacity:.9;
+ -webkit-mask:url(../img/fondo/burbuja-mascara.webp) center/100% 100%;mask:url(../img/fondo/burbuja-mascara.webp) center/100% 100%}
 .b svg,.b img{width:62%;height:62%;pointer-events:none;-webkit-user-drag:none}
 .b.pop{transition:transform .3s ease-out,opacity .3s ease-out;opacity:0}
 .d{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--c);opacity:.8;transition:transform .6s ease-out,opacity .6s ease-out;pointer-events:none}
@@ -57,7 +58,7 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
 <div id="start"><button id="go" aria-label="Empezar"></button></div>
 <div id="menu"><div class="in">
  <h1>Ajustes de Burbujas</h1>
- <p class="note">Sonidos, descanso y voces de la familia están en los Ajustes del menú principal (engranaje de arriba a la derecha, mantener apretado).</p>
+ <p class="note">Sonido, descanso y voces: en Ajustes del menú principal.</p>
  <h2 class="s">Juego</h2>
  <label class="t">Decir el color al reventar <input type="checkbox" id="optVoice"></label>
  <label class="t">Animalito dentro de la burbuja <input type="checkbox" id="optAnimal"></label>

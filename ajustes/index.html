@@ -48,15 +48,14 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
 <div class="in">
  <p style="margin:0 0 18px"><a class="btn main" href="../">Volver a los juegos</a></p>
  <h1>Ajustes para papá y mamá</h1>
- <p class="note">Valen para todos los juegos. Lo propio de cada juego (nivel, objetos, lugares) está dentro del juego: engranaje de arriba a la derecha, mantener apretado 2 segundos, y "Ajustes".</p>
+ <p class="note">Valen para todos los juegos. Lo de cada juego está en su engranaje.</p>
 
  <h2 class="s">Sonido y descanso</h2>
- <label class="t">Sonidos suaves (plop, campanita, notitas) <input type="checkbox" id="optSonidos"></label>
+ <label class="t">Sonidos suaves <input type="checkbox" id="optSonidos"></label>
  <label class="t">Descanso después de <select id="optDescanso"><option value="0">Nunca</option><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="20">20 minutos</option></select></label>
- <p class="note">Al llegar el tiempo, el juego termina lo que está haciendo y muestra "¡Muy bien! ¿Descansamos?".</p>
 
  <h2 class="s">Voces de la familia</h2>
- <p class="note">Tocar un juego para ver sus palabras. Graben cada palabra con su voz. Lo que falte lo dice la voz del dispositivo. Si "Grabar" no funciona en este dispositivo, graben con la app de notas de voz y usen "Elegir audio". Las grabaciones quedan solo en esta tablet.</p>
+ <p class="note">Graben cada palabra con su voz; lo que falte lo dice la tablet.</p>
  <div id="voices"></div>
 </div>
 <script src="../comun.js"></script>
@@ -81,7 +80,7 @@ function render(){let h='';
  for(const j of Comun.JUEGOS){
   const ws=lista[j.id],hechas=ws?ws.filter(w=>recs[j.id+':'+w.k]).length:0;
   h+=`<details data-j="${j.id}" ${abiertos.has(j.id)?'open':''}><summary><h3><img src="${Comun.IMG(j.icono)}" alt="">${esc(j.nombre)}<span class="st ${ws&&hechas===ws.length?'ok':''}">${ws?`${hechas} de ${ws.length} grabadas`:'—'}</span></h3></summary>`;
-  if(!ws){h+='<p class="note">Abran este juego una vez y sus palabras aparecen acá.</p></details>';continue}
+  if(!ws){h+='<p class="note">Abran el juego una vez para ver sus palabras.</p></details>';continue}
   let g='';
   for(const w of ws){const key=j.id+':'+w.k;
    if(w.g&&w.g!==g){g=w.g;h+=`<h4>${esc(g)}</h4>`}
@@ -105,7 +104,7 @@ async function toggleRec(key){
   mr.ondataavailable=e=>chunks.push(e.data);
   mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());setRec(key,new Blob(chunks,{type:mr.mimeType||'audio/mp4'}))};
   recState={key,mr};mr.start();render();
- }catch(e){$('recmsg')||$('voices').insertAdjacentHTML('beforebegin','<p class="note" id="recmsg">Este dispositivo no deja grabar desde acá. Usen "Elegir audio" con una grabación de notas de voz.</p>')}}
+ }catch(e){$('recmsg')||$('voices').insertAdjacentHTML('beforebegin','<p class="note" id="recmsg">No se puede grabar acá: usen "Elegir audio".</p>')}}
 let esVoice=null;
 function pickVoice(){const v=speechSynthesis.getVoices();
  esVoice=v.find(x=>/es[-_]AR/i.test(x.lang))||v.find(x=>/es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}

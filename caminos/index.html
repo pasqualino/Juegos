@@ -52,11 +52,10 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
 <div id="start"><button id="go" aria-label="Empezar"></button></div>
 <div id="menu"><div class="in">
  <h1>Ajustes de Caminitos</h1>
- <p class="note">Sonidos, descanso y voces de la familia están en los Ajustes del menú principal (engranaje de arriba a la derecha, mantener apretado).</p>
+ <p class="note">Sonido, descanso y voces: en Ajustes del menú principal.</p>
  <h2 class="s">Juego</h2>
- <p class="note">La nena lleva cada animalito por el caminito hasta su casa. Practica el trazo con el dedo. En los niveles más altos los caminos son más largos y vueltosos, más angostos, y el animalito solo avanza si el dedo va por el camino.</p>
+ <p class="note">Llevar el animalito con el dedo hasta su casa.</p>
  <label class="t">Nivel <select id="optLevel"><option value="1">1 · Rectos</option><option value="2">2 · Curvas suaves</option><option value="3">3 · Ondas y vueltas</option><option value="4">4 · Caminos largos</option><option value="5">5 · Caminos difíciles</option><option value="6">6 · Con poca ayuda</option></select></label>
- <p class="note" id="lvNote"></p>
  <label class="t">Subir de nivel sola (cada 8 caminos) <input type="checkbox" id="optAuto"></label>
  <label class="t">Decir el nombre del animalito <input type="checkbox" id="optVoice"></label>
  <label class="t">Notitas al avanzar <input type="checkbox" id="optNotes"></label>
@@ -128,12 +127,6 @@ const LEVELS={
  4:{pool:[3,4],road:92,tol:120,grab:130,ahead:200,guide:6500,end:24,ani:135,place:170},
  5:{pool:[5],road:78,tol:85,grab:115,ahead:160,guide:9000,end:18,ani:120,place:160},
  6:{pool:[4,5],road:64,tol:55,grab:100,ahead:120,guide:14000,end:12,ani:115,place:150}};
-const LV_NOTE={1:'Caminos rectos, muy anchos. El animalito sigue al dedo aunque se salga bastante.',
- 2:'Rectos y curvas suaves, muy anchos y con mucha ayuda. Es el nivel con el que empezó.',
- 3:'Ondas y vueltas, todavía anchos y con mucha ayuda.',
- 4:'Caminos largos que cruzan toda la pantalla, un poco más angostos y con menos ayuda.',
- 5:'Muchas vueltas (ondas, caracol, zigzag, escalerita). Camino angosto: hay que ir con el dedo por el camino.',
- 6:'Caminos largos y difíciles, angostos, casi sin ayuda: si el dedo se sale, el animalito se queda quieto. La guía casi no aparece.'};
 const L=()=>LEVELS[opt.level]||LEVELS[2];
 // ---- pantalla: los caminos se diseñan en 1024x768 y se adaptan a la forma de cada pantalla ----
 // K = px por unidad de diseño. Tablet ~1 (como siempre). En teléfono es más grande que "que entre todo"
@@ -299,9 +292,9 @@ function unlock(){
 $('go').addEventListener('click',()=>{unlock();$('start').remove();Comun.empezar();newRound()});
 
 // ---- menú de padres: engranaje de la esquina (comun.js) ----
-function openMenu(){paused=true;hideGuide();$('optLevel').value=String(opt.level);$('lvNote').textContent=LV_NOTE[opt.level]||'';$('optAuto').checked=opt.auto;$('optVoice').checked=opt.voice;$('optNotes').checked=opt.notes;$('menu').classList.add('on')}
+function openMenu(){paused=true;hideGuide();$('optLevel').value=String(opt.level);$('optAuto').checked=opt.auto;$('optVoice').checked=opt.voice;$('optNotes').checked=opt.notes;$('menu').classList.add('on')}
 $('back').addEventListener('click',()=>{Comun.empezar();$('menu').classList.remove('on');$('rest').classList.remove('on');paused=false;rounds=0;if($('start'))return;newRound()});
-$('optLevel').onchange=e=>{opt.level=+e.target.value;atLevel=0;$('lvNote').textContent=LV_NOTE[opt.level];saveOpt()};
+$('optLevel').onchange=e=>{opt.level=+e.target.value;atLevel=0;saveOpt()};
 $('optAuto').onchange=e=>{opt.auto=e.target.checked;saveOpt()};
 $('optVoice').onchange=e=>{opt.voice=e.target.checked;saveOpt()};
 $('optNotes').onchange=e=>{opt.notes=e.target.checked;saveOpt()};
