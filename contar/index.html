@@ -16,11 +16,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .o{border:0;background:transparent;padding:0;margin:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;touch-action:none}
 .o svg,.o img{display:block;-webkit-user-drag:none;transition:transform .35s ease;pointer-events:none}
 .o.on svg,.o.on img{transform:scale(1.08)}
-.o .n{border-radius:50%;background:transparent;color:#fff;font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;display:grid;place-items:center;transform:scale(.6);opacity:0;transition:transform .3s ease,opacity .3s;pointer-events:none}
-.o.on .n{background:var(--acc);transform:scale(1);opacity:1}
+/* Números "sticker": grandes, cada número con su color fijo (NUMC), borde blanco grueso. Ver guía de estilo. */
+.num{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;line-height:1;color:var(--nc,#5E8C86);-webkit-text-stroke:.14em #fff;paint-order:stroke fill;text-shadow:0 .05em .1em rgba(46,52,56,.14)}
+.o .n{margin-top:-.12em;opacity:0;transition:opacity .25s;pointer-events:none}
+.o.on .n{opacity:1}
 #win{position:fixed;inset:0;z-index:2;display:grid;place-items:center;text-align:center;background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent);opacity:0;pointer-events:none;transition:opacity .5s}
 #win.on{opacity:1}
-#win .big{font:800 min(42vmin,300px)/1 "Baloo 2",system-ui,sans-serif;transform:scale(.85);transition:transform .6s ease}
+#win .big{font-size:min(46vmin,320px);transform:scale(.85);transition:transform .6s ease}
 #win.on .big{transform:scale(1)}
 #win .ph{font:600 clamp(30px,5.5vmin,52px) "Baloo 2",system-ui,sans-serif}
 @media(prefers-reduced-motion:reduce){.o svg,.o img,.o .n,#win .big,#stage,#win{transition:none}#go{animation:none}}
@@ -68,7 +70,7 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
 </head>
 <body>
 <div id="stage"></div>
-<div id="win"><div><div class="big" id="bigN"></div><div class="ph" id="phrase"></div></div></div>
+<div id="win"><div><div class="big num" id="bigN"></div><div class="ph" id="phrase"></div></div></div>
 <div id="rest"><div><svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="#F6D27A"/><g stroke="#F6D27A" stroke-width="10" stroke-linecap="round"><line x1="178" y1="100" x2="194" y2="100"/><line x1="155" y1="155" x2="166" y2="166"/><line x1="100" y1="178" x2="100" y2="194"/><line x1="45" y1="155" x2="34" y2="166"/><line x1="22" y1="100" x2="6" y2="100"/><line x1="45" y1="45" x2="34" y2="34"/><line x1="100" y1="22" x2="100" y2="6"/><line x1="155" y1="45" x2="166" y2="34"/></g><circle cx="80" cy="92" r="5" fill="#4A3D5C"/><circle cx="120" cy="92" r="5" fill="#4A3D5C"/><path d="M82 116q18 14 36 0" stroke="#4A3D5C" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="78" cy="70" rx="16" ry="10" fill="#fff" opacity=".35"/></svg><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
 <div id="start"><button id="go" aria-label="Empezar"></button></div>
 <div id="gear" aria-label="Ajustes (mantener apretado)"><div id="ring"></div><svg viewBox="0 0 24 24" fill="none" stroke="#3D5A57" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></div>
@@ -104,6 +106,8 @@ const DRAW={
  perro:()=>img('perro'), gato:()=>img('gato'), conejo:()=>img('conejo'), oso:()=>img('oso'), pollito:()=>img('pollito'),
  rana:()=>img('rana'), leon:()=>img('leon'), tortuga:()=>img('tortuga'), elefante:()=>img('elefante')
 };
+// Color fijo de cada número (1 a 10), igual en todos los juegos, para que los reconozca.
+const NUMC=[null,'#E7766A','#F2A65A','#EDBE45','#86BE6E','#6FAAD3','#A98FDB','#E07F9B','#5E8C86','#6573A0','#D9785A'];
 const PAL=['#E7766A','#F2A65A','#7FB7D9','#E58FA6','#9CCB86','#B9A3E3'];
 // tipo: [clave dibujo, singular, plural, género, color de número grande]
 const CATS={
@@ -193,7 +197,7 @@ let round=null,lastN=0,lastKind='',rounds=0,bgI=0,busy=false;
 function layout(n){
  const W=innerWidth-80,H=innerHeight-130;
  const cols=n<=5?n:Math.ceil(n/2),rows=n<=5?1:2;
- const s=Math.floor(Math.min(220,W/cols*.78,(H/rows-70)*.95));
+ const s=Math.floor(Math.min(220,W/cols*.78,H/rows*.62));
  return {s,gap:Math.floor(Math.min(64,W/cols*.22)),cols}}
 function newRound(){
  const cats=opt.cats.length?opt.cats:['frutas'];
@@ -211,7 +215,7 @@ function newRound(){
  const html=DRAW[it[0]](col);
  for(let i=0;i<n;i++){
   const o=document.createElement('button');o.className='o';o.setAttribute('aria-label',it[1]);
-  o.innerHTML=html+`<span class="n" style="width:${Math.round(s*.34)}px;height:${Math.round(s*.34)}px;font-size:${Math.round(s*.22)}px;line-height:1"></span>`;
+  o.innerHTML=html+`<span class="n num" style="font-size:${Math.round(s*.5)}px"></span>`;
   o.firstChild.setAttribute('width',s);o.firstChild.setAttribute('height',s);
   o.addEventListener('pointerdown',e=>{e.preventDefault();tap(o)});
   stage.appendChild(o)}
@@ -222,7 +226,7 @@ function newRound(){
 }
 function tap(o){
  if(!round||round.done||o.classList.contains('on'))return;
- round.count++;o.classList.add('on');o.querySelector('.n').textContent=round.count;
+ round.count++;o.classList.add('on');const nEl=o.querySelector('.n');nEl.textContent=round.count;nEl.style.setProperty('--nc',NUMC[round.count]);Calma.pop(nEl);
  plop();say([{k:'n'+round.count,t:NUM[round.count]}]);Calma.contento(o.firstChild);
  if(round.count===round.n){round.done=true;setTimeout(()=>Calma.ola(stage.querySelectorAll('.o'),{paso:Math.min(120,700/round.n)}),350);setTimeout(celebrate,1300)}
 }
@@ -231,7 +235,7 @@ function celebrate(){
  const one=n===1;
  const word=one?(it[3]==='f'?'una':'un'):NUM[n];
  const text=`¡${word[0].toUpperCase()+word.slice(1)} ${one?it[1]:it[2]}!`;
- $('bigN').textContent=n;$('bigN').style.color=it[4]||col;$('phrase').textContent=text;
+ $('bigN').textContent=n;$('bigN').style.setProperty('--nc',NUMC[n]);$('phrase').textContent=text;
  $('win').classList.add('on');
  say([{k:one?word:'n'+n,t:word},{k:(one?'s:':'p:')+it[1],t:one?it[1]:it[2]}],text);
  setTimeout(()=>{

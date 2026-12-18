@@ -39,6 +39,14 @@
         { duration: dur, easing: 'ease-in-out' });
     },
 
+    // Pop: algo nuevo (un número, una letra) aparece creciendo y se acomoda, con un rebote muy chico.
+    pop(el, { dur = 520 } = {}) {
+      if (quieto() || !el) return null;
+      return el.animate(
+        [{ scale: .4, opacity: 0 }, { scale: 1.1, opacity: 1, offset: .6 }, { scale: 1, opacity: 1 }],
+        { duration: dur, easing: asentar });
+    },
+
     // Ola: cuando se termina una ronda, cada uno salta bajito, uno detrás del otro.
     ola(els, { px = 10, paso = 120, dur = 650 } = {}) {
       return lista(els).map((el, i) => quieto() ? null : el.animate(
