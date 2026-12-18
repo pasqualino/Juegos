@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Vestimos al osito</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#E6F4FB">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Juegos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--ink:#3F4A66;--acc:#5E8C86;--sky:#E6F4FB;--ground:#F5E9CC;--line:68%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font:600 18px/1.4 "Nunito",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+body{background:linear-gradient(var(--sky) 0 var(--line),var(--ground) var(--line));transition:background .8s ease}
+img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+#stage{position:fixed;left:50%;top:50%;width:1024px;height:768px;transform-origin:0 0}
+#scene{position:absolute;inset:0;transition:opacity .6s ease}
+.deco{position:absolute}
+.fall{position:absolute;top:-60px;opacity:.55;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(900px)}}
+#bear{position:absolute;left:230px;top:230px;width:430px;height:430px;transition:transform .35s ease}
+#bear>img{position:absolute}
+#bear.happy{transform:scale(1.04)}
+#tray{position:absolute;right:34px;top:96px;display:flex;flex-direction:column;gap:22px}
+.slot{width:128px;height:128px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(63,74,102,.10);display:grid;place-items:center;transition:transform .35s ease,opacity .35s ease;touch-action:none}
+.slot img{width:88px;height:88px;transition:opacity .3s ease}
+.slot.empty{opacity:.6}
+.slot.empty img{opacity:0}
+.slot.on{transform:scale(1.07)}
+.slot.hint{animation:hint 1.6s ease-in-out 2}
+@keyframes hint{50%{transform:scale(1.1)}}
+#next{position:absolute;left:26px;bottom:26px;width:112px;height:112px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(63,74,102,.10);opacity:.9;display:grid;place-items:center;transition:transform .35s ease}
+#next img{width:72px;height:72px}
+#next.on{transform:scale(1.07)}
+.fly{position:fixed;z-index:3;pointer-events:none;transform-origin:center}
+#start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:#EEF1FA}
+#go{width:min(48vmin,300px);aspect-ratio:1;border:0;padding:0;border-radius:50%;cursor:pointer;background:#fff;animation:breathe 3.5s ease-in-out infinite;display:grid;place-items:center}
+#go img{width:72%}
+@keyframes breathe{50%{transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){#go,.slot.hint{animation:none}.fall{display:none}}
+#gear{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;width:64px;height:64px;z-index:4;display:grid;place-items:center;opacity:.35;touch-action:none}
+#gear svg{width:30px;height:30px}
+#ring{position:absolute;inset:4px;border-radius:50%;opacity:0;background:conic-gradient(rgba(63,74,102,.45) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(circle,transparent 24px,#000 25px);mask:radial-gradient(circle,transparent 24px,#000 25px)}
+#rest{position:fixed;inset:0;z-index:3;display:none;place-items:center;background:#F3ECF7;color:#4A3D5C;text-align:center}
+#rest.on{display:grid}
+#rest h2{font:800 clamp(34px,6vmin,56px) "Baloo 2",system-ui,sans-serif;margin:20px 0 0}
+#menu{position:fixed;inset:0;z-index:6;display:none;background:#F7F5F0;color:#2E3438;overflow:auto;touch-action:pan-y;user-select:auto;-webkit-user-select:auto}
+#menu.on{display:block}
+#menu .in{max-width:680px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 20px 40px}
+h1{font:800 34px/1.1 "Baloo 2",system-ui,sans-serif;margin:0 0 6px}
+h2.s{font:700 22px "Baloo 2",system-ui,sans-serif;margin:28px 0 6px}
+p.note{margin:4px 0 0;font-size:15px;opacity:.75}
+label.t{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;background:#fff;border-radius:14px;margin:8px 0;font-size:18px}
+label.t input{width:28px;height:28px;accent-color:var(--acc)}
+label.t span{display:flex;align-items:center;gap:12px}
+label.t span img{width:34px;height:34px}
+select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius:10px;border:1px solid #d9d4c8;padding:0 10px;background:#fff;color:inherit}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0}
+.row b{flex:1 1 150px;display:flex;align-items:center;gap:10px}
+.row b img{width:32px;height:32px}
+.st{font-size:14px;padding:2px 10px;border-radius:20px;background:#eee9df}
+.st.ok{background:#dcebe8;color:var(--acc)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #d9d4c8;background:#fff;color:inherit;font:700 16px "Nunito",system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center}
+.btn.rec{border-color:#E7766A;color:#b8564c}
+.btn.main{background:var(--acc);color:#fff;border:0;font-size:18px;padding:0 24px}
+.btn input{display:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="scene"></div>
+ <div id="bear"><img src="../img/osito.svg" alt="" style="left:0;top:0;width:430px;height:430px"></div>
+ <div id="tray"></div>
+ <div id="next" aria-label="Otro lugar"><img alt=""></div>
+</div>
+<div id="rest"><div><svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="62" fill="#F6D27A"/><g stroke="#F6D27A" stroke-width="10" stroke-linecap="round"><line x1="178" y1="100" x2="194" y2="100"/><line x1="155" y1="155" x2="166" y2="166"/><line x1="100" y1="178" x2="100" y2="194"/><line x1="45" y1="155" x2="34" y2="166"/><line x1="22" y1="100" x2="6" y2="100"/><line x1="45" y1="45" x2="34" y2="34"/><line x1="100" y1="22" x2="100" y2="6"/><line x1="155" y1="45" x2="166" y2="34"/></g><circle cx="80" cy="92" r="5" fill="#4A3D5C"/><circle cx="120" cy="92" r="5" fill="#4A3D5C"/><path d="M82 116q18 14 36 0" stroke="#4A3D5C" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="78" cy="70" rx="16" ry="10" fill="#fff" opacity=".35"/></svg><h2>¡Muy bien! ¿Descansamos?</h2></div></div>
+<div id="start"><button id="go" aria-label="Empezar"><img src="../img/osito.svg" alt=""></button></div>
+<div id="gear" aria-label="Ajustes (mantener apretado)"><div id="ring"></div><svg viewBox="0 0 24 24" fill="none" stroke="#3F4A66" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></div>
+<div id="menu"><div class="in">
+ <h1>Ajustes para papá y mamá</h1>
+ <p class="note">Para abrir: mantener apretado el engranaje de arriba a la derecha 3 segundos.</p>
+ <h2 class="s">Juego</h2>
+ <p class="note">La nena viste al osito según el lugar (playa, lluvia, nieve). Puede tocar o arrastrar cada cosa. Todo vale: si le pone otra cosa, también está bien. Tocar algo que el osito tiene puesto se lo saca. El círculo de abajo a la izquierda cambia de lugar.</p>
+ <div id="optScenes"></div>
+ <label class="t">Cambiar de lugar solo, al terminar de vestirlo <input type="checkbox" id="optAuto"></label>
+ <label class="t">Decir el nombre de cada cosa <input type="checkbox" id="optVoice"></label>
+ <label class="t">Sonidos suaves <input type="checkbox" id="optSounds"></label>
+ <label class="t">Descanso después de <select id="optRest"><option value="0">Nunca</option><option value="4">4 lugares</option><option value="6">6 lugares</option><option value="9">9 lugares</option></select></label>
+ <h2 class="s">Voces de la familia</h2>
+ <p class="note">Graben cada frase con su voz. Lo que falte lo dice la voz del dispositivo. Si "Grabar" no funciona en este dispositivo, graben con la app de notas de voz y usen "Elegir audio".</p>
+ <div id="voices"></div>
+ <p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><button class="btn main" id="back">Volver al juego</button><a class="btn" href="../" style="text-decoration:none">Elegir otro juego</a></p>
+</div></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const IMG=n=>`../img/${n}.svg`;
+
+// ---- cosas para ponerle al osito ----
+// Posición en unidades del dibujo del osito (0..640): centro x, centro y, ancho, giro.
+// "lugar": donde va puesta; una cosa nueva en el mismo lugar reemplaza a la anterior.
+const ITEMS={
+ sombrero:  {say:'¡El sombrero!',       at:'cabeza', x:320,y:40, w:360,r:0},
+ gorra:     {say:'¡La gorra!',          at:'cabeza', x:300,y:60, w:260,r:0},
+ galera:    {say:'¡La galera!',         at:'cabeza', x:320,y:20, w:230,r:0},
+ corona:    {say:'¡La corona!',         at:'cabeza', x:320,y:48, w:230,r:0},
+ lentes:    {say:'¡Los lentes de sol!', at:'cara',   x:320,y:168,w:230,r:0},
+ antiparras:{say:'¡Las antiparras!',    at:'cara',   x:320,y:160,w:250,r:0},
+ mono:      {say:'¡El moño!',           at:'cuello', x:320,y:312,w:150,r:0},
+ salvavidas:{say:'¡El salvavidas!',     at:'panza',  x:320,y:440,w:330,r:0},
+ chocolate: {say:'¡El chocolate calentito!',at:'panza',x:320,y:430,w:150,r:0},
+ helado:    {say:'¡El helado!',         at:'mano',   x:575,y:330,w:150,r:10},
+ paraguas:  {say:'¡El paraguas!',       at:'mano',   x:575,y:230,w:340,r:8},
+ balde:     {say:'¡El balde!',          at:'mano',   x:575,y:400,w:150,r:0},
+ guantes:   {say:'¡Los guantes!',       at:'guantes',x:0,  y:0,  w:130,r:0,pair:[[85,420,-20],[555,420,20]]}
+};
+// orden de dibujo (lo de las manos queda arriba de los guantes)
+const LAYER={guantes:1,panza:2,cuello:3,cara:4,cabeza:5,mano:6};
+
+// ---- lugares: el fondo y lo que va con cada uno ----
+const SCENES={
+ playa:{say:'¡Vamos a la playa!',done:'¡Listo para la playa!',sky:'#E6F4FB',ground:'#F5E9CC',line:'66%',icon:'sol',theme:'#E6F4FB',
+  fits:['sombrero','lentes','salvavidas','helado','balde'],
+  deco:[['sol',70,48,130],['sombrilla',36,430,160]]},
+ lluvia:{say:'¡Está lloviendo!',done:'¡Listo para la lluvia!',sky:'#E9EDF5',ground:'#DDE8D5',line:'70%',icon:'nube-lluvia',theme:'#E9EDF5',
+  fits:['paraguas','gorra'],
+  deco:[['nube-lluvia',56,40,150],['nube',400,34,120]],fall:'gota'},
+ nieve:{say:'¡Está nevando!',done:'¡Listo para la nieve!',sky:'#E8EDF8',ground:'#FAFBFE',line:'70%',icon:'copo',theme:'#EEF1FA',
+  fits:['galera','guantes','chocolate','antiparras'],
+  deco:[['copo',80,60,80],['copo',420,40,56],['muneco-nieve',40,440,170]],fall:'copo'}
+};
+const EXTRA=['corona','mono','lentes','gorra','sombrero','antiparras','helado'];
+
+// ---- opciones ----
+let opt={scenes:{playa:true,lluvia:true,nieve:true},auto:true,voice:true,sounds:true,rest:6};
+try{const s=JSON.parse(localStorage.getItem('vestir.opt')||'{}');Object.assign(opt,s);opt.scenes=Object.assign({playa:true,lluvia:true,nieve:true},s.scenes||{})}catch(e){}
+const saveOpt=()=>{try{localStorage.setItem('vestir.opt',JSON.stringify(opt))}catch(e){}};
+
+// ---- tamaño: el escenario de 1024x768 se ajusta a la pantalla ----
+let K=1;
+function fit(){K=Math.min(innerWidth/1024,innerHeight/768);$('stage').style.transform=`scale(${K}) translate(-512px,-384px)`}
+addEventListener('resize',fit);fit();
+
+// ---- audio ----
+let ac;
+function tone(freq,when,dur,vol,type='sine'){
+ if(!ac||!opt.sounds)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+ o.type=type;o.frequency.setValueAtTime(freq,t);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);
+}
+function plop(){if(!ac||!opt.sounds)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+ o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(260,t+.12);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.18);
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)}
+function chime(){[523.25,659.25,783.99].forEach((f,i)=>tone(f,i*.13,.6,.08))}
+let esVoice=null;
+function pickVoice(){const v=speechSynthesis.getVoices();
+ esVoice=v.find(x=>/es[-_]AR/i.test(x.lang))||v.find(x=>/es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const WORDS=[
+ ...Object.entries(SCENES).flatMap(([k,s])=>[{k:'s_'+k,say:s.say,icon:s.icon},{k:'d_'+k,say:s.done,icon:s.icon}]),
+ {k:'que',say:'¿Qué se pone el osito?',icon:'osito'},
+ ...Object.entries(ITEMS).map(([k,it])=>({k,say:it.say,icon:k})),
+ {k:'descanso',say:'¡Muy bien! ¿Descansamos?',icon:'sol'}];
+const recs={};
+let current=null;
+function speak(word,force){
+ if(!opt.voice&&!force)return;
+ if(current){try{current.pause()}catch(e){}current=null}
+ if(recs[word]){current=new Audio(recs[word]);current.play().catch(()=>{});return}
+ if(!('speechSynthesis' in window))return;
+ const u=new SpeechSynthesisUtterance(WORDS.find(w=>w.k===word)?.say||word);u.lang=esVoice?.lang||'es-AR';if(esVoice)u.voice=esVoice;
+ u.rate=.85;u.pitch=1.1;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+
+// ---- voces de la familia (IndexedDB) ----
+let db;
+function openDB(){return new Promise(r=>{try{const q=indexedDB.open('vestir',1);q.onupgradeneeded=()=>q.result.createObjectStore('rec');q.onsuccess=()=>r(db=q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+const store=m=>db.transaction('rec',m).objectStore('rec');
+async function loadRecs(){await openDB();if(!db)return;for(const w of WORDS){await new Promise(r=>{try{const q=store('readonly').get(w.k);q.onsuccess=()=>{if(q.result)recs[w.k]=URL.createObjectURL(q.result);r()};q.onerror=r}catch(e){r()}})}renderVoices()}
+function setRec(k,blob){if(recs[k])URL.revokeObjectURL(recs[k]);delete recs[k];if(blob)recs[k]=URL.createObjectURL(blob);
+ if(db){try{blob?store('readwrite').put(blob,k):store('readwrite').delete(k)}catch(e){}}renderVoices()}
+let recState=null;
+function renderVoices(){
+ $('voices').innerHTML=WORDS.map(w=>`<div class="row"><b><img src="${IMG(w.icon)}" alt="">${w.say}</b>
+ <span class="st ${recs[w.k]?'ok':''}">${recs[w.k]?'Grabado':'Falta'}</span>
+ <button class="btn rec" data-r="${w.k}">${recState?.k===w.k?'Detener':'Grabar'}</button>
+ <button class="btn" data-t="${w.k}">Escuchar</button>
+ <label class="btn">Elegir audio<input type="file" accept="audio/*" data-f="${w.k}"></label>
+ ${recs[w.k]?`<button class="btn" data-x="${w.k}">Borrar</button>`:''}</div>`).join('');
+}
+async function toggleRec(k){
+ if(recState){const s=recState;recState=null;s.mr.stop();return}
+ try{
+  const st=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mr=new MediaRecorder(st),chunks=[];
+  mr.ondataavailable=e=>chunks.push(e.data);
+  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());setRec(k,new Blob(chunks,{type:mr.mimeType||'audio/mp4'}))};
+  recState={k,mr};mr.start();renderVoices();
+ }catch(e){$('recmsg')||$('voices').insertAdjacentHTML('beforebegin','<p class="note" id="recmsg">Este dispositivo no deja grabar desde acá. Usen "Elegir audio" con una grabación de notas de voz.</p>')}
+}
+$('voices').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.r)toggleRec(b.dataset.r);
+ if(b.dataset.t){unlock();speak(b.dataset.t,true)}
+ if(b.dataset.x)setRec(b.dataset.x,null)});
+$('voices').addEventListener('change',e=>{const f=e.target.files?.[0];if(f&&e.target.dataset.f)setRec(e.target.dataset.f,f)});
+
+// ---- juego ----
+const BEAR=430,BK=BEAR/640;
+let S=null,sceneKey=null,worn={},trayKeys=[],played=0,paused=false,idleT=0,hinted=0,doneT=null,busy=false;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const activeScenes=()=>{const a=Object.keys(SCENES).filter(k=>opt.scenes[k]);return a.length?a:['playa']};
+const nextKey=()=>{const a=activeScenes();return a[(a.indexOf(sceneKey)+1)%a.length]};
+
+function itemImgs(k){
+ const it=ITEMS[k],spots=it.pair||[[it.x,it.y,it.r]];
+ return spots.map(([x,y,r])=>{const im=new Image();im.src=IMG(k);im.alt='';
+  Object.assign(im.style,{left:(x-it.w/2)*BK+'px',top:(y-it.w/2)*BK+'px',width:it.w*BK+'px',height:it.w*BK+'px',transform:`rotate(${r}deg)`,zIndex:LAYER[it.at]});
+  im.dataset.k=k;return im});
+}
+function setScene(k,first){
+ clearTimeout(doneT);sceneKey=k;S=SCENES[k];
+ const sc=$('scene');
+ const build=()=>{
+  document.documentElement.style.setProperty('--sky',S.sky);document.documentElement.style.setProperty('--ground',S.ground);document.documentElement.style.setProperty('--line',S.line);
+  document.querySelector('meta[name=theme-color]').content=S.theme;
+  sc.innerHTML=S.deco.map(([n,x,y,w])=>`<img class="deco" src="${IMG(n)}" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px">`).join('');
+  if(S.fall)for(let i=0;i<7;i++)sc.insertAdjacentHTML('beforeend',`<img class="fall" src="${IMG(S.fall)}" alt="" style="left:${60+i*110+Math.random()*50}px;width:${S.fall==='gota'?26:34}px;animation-duration:${9+Math.random()*5}s;animation-delay:${-Math.random()*12}s">`);
+  // sacarle todo al osito
+  worn={};$('bear').querySelectorAll('img[data-k]').forEach(i=>i.remove());
+  // bandeja: lo que va con el lugar (hasta 3) + 1 cosa libre
+  const fits=shuffle(S.fits.slice()).slice(0,3);
+  const others=shuffle(EXTRA.filter(x=>!S.fits.includes(x)));
+  trayKeys=shuffle([...fits,...others.slice(0,4-fits.length)]);
+  S.goal=fits;
+  $('tray').innerHTML=trayKeys.map(t=>`<div class="slot" data-k="${t}"><img src="${IMG(t)}" alt=""></div>`).join('');
+  $('next').querySelector('img').src=IMG(SCENES[nextKey()].icon);
+  sc.style.opacity=1;$('tray').style.opacity=1;
+  idleT=performance.now();hinted=0;
+  setTimeout(()=>{if(!paused&&sceneKey===k)speak('s_'+k)},500);
+ };
+ if(first)return build();
+ sc.style.opacity=0;$('tray').style.opacity=0;
+ $('bear').querySelectorAll('img[data-k]').forEach(i=>i.animate([{opacity:1},{opacity:0}],{duration:450,fill:'forwards'}));
+ setTimeout(build,600);
+}
+function slotEl(k){return $('tray').querySelector(`.slot[data-k="${k}"]`)}
+// vuela una imagen de un rectángulo de pantalla a otro
+function fly(k,from,to,done){
+ const im=new Image();im.src=IMG(k);im.className='fly';
+ Object.assign(im.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'});
+ document.body.appendChild(im);
+ const dx=from.left+from.width/2-(to.left+to.width/2),dy=from.top+from.height/2-(to.top+to.height/2),s=from.width/to.width;
+ const a=im.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})`},{transform:'none'}],{duration:500,easing:'cubic-bezier(.3,.7,.3,1)'});
+ a.onfinish=()=>{im.remove();done&&done()};
+}
+function wear(k,fromRect){
+ if(busy||worn[k])return;
+ const it=ITEMS[k];
+ // si ya hay algo en ese lugar, vuelve a la bandeja
+ for(const o in worn)if(ITEMS[o].at===it.at)takeOff(o,true);
+ worn[k]=true;
+ const sl=slotEl(k);sl&&sl.classList.add('empty');
+ const imgs=itemImgs(k);imgs.forEach(i=>{i.style.opacity=0;$('bear').appendChild(i)});
+ let n=imgs.length;
+ imgs.forEach(i=>fly(k,fromRect||sl.getBoundingClientRect(),i.getBoundingClientRect(),()=>{i.style.opacity=1;if(--n===0)landed(k)}));
+ speak(k);
+}
+function landed(k){
+ plop();const b=$('bear');b.classList.add('happy');setTimeout(()=>b.classList.remove('happy'),400);
+ idleT=performance.now();
+ if(S.goal.every(g=>worn[g])&&!doneT){
+  doneT=setTimeout(()=>{chime();speak('d_'+sceneKey);
+   doneT=setTimeout(()=>{if(opt.auto&&!paused&&!dragging)advance()},5500)},900);
+ }
+}
+function takeOff(k,quiet){
+ const imgs=[...$('bear').querySelectorAll(`img[data-k="${k}"]`)];
+ delete worn[k];
+ const sl=slotEl(k);
+ if(!sl){imgs.forEach(i=>i.remove());return}
+ const to=sl.querySelector('img').getBoundingClientRect();
+ imgs.forEach((i,n)=>{const r=i.getBoundingClientRect();i.remove();if(n===0)fly(k,r,to,()=>sl.classList.remove('empty'));});
+ if(!S.goal.every(g=>worn[g])){clearTimeout(doneT);doneT=null}
+ if(!quiet)plop();
+}
+function advance(){if(busy)return;played++;
+ if(opt.rest>0&&played>=opt.rest){rest();return}
+ setScene(nextKey())}
+
+// ---- tocar y arrastrar ----
+let dragging=null;
+const toStage=e=>({x:e.clientX,y:e.clientY});
+function overBear(x,y){const r=$('bear').getBoundingClientRect(),m=60*K;return x>r.left-m&&x<r.right+m&&y>r.top-m*2&&y<r.bottom+m}
+$('tray').addEventListener('pointerdown',e=>{
+ if(paused||dragging)return;const sl=e.target.closest('.slot');if(!sl||sl.classList.contains('empty'))return;
+ e.preventDefault();idleT=performance.now();
+ const k=sl.dataset.k,r=sl.querySelector('img').getBoundingClientRect();
+ sl.classList.add('on');
+ dragging={k,sl,id:e.pointerId,x0:e.clientX,y0:e.clientY,r,ghost:null};
+ try{sl.setPointerCapture(e.pointerId)}catch(_){}
+});
+addEventListener('pointermove',e=>{
+ const d=dragging;if(!d||e.pointerId!==d.id)return;
+ const dx=e.clientX-d.x0,dy=e.clientY-d.y0;
+ if(!d.ghost&&Math.hypot(dx,dy)>14){
+  d.ghost=new Image();d.ghost.src=IMG(d.k);d.ghost.className='fly';
+  const w=d.r.width*1.25;Object.assign(d.ghost.style,{width:w+'px',height:w+'px'});
+  document.body.appendChild(d.ghost);d.sl.classList.add('empty');
+ }
+ if(d.ghost){const w=d.r.width*1.25;d.ghost.style.left=e.clientX-w/2+'px';d.ghost.style.top=e.clientY-w/2+'px'}
+});
+function release(e){
+ const d=dragging;if(!d||e.pointerId!==d.id)return;dragging=null;d.sl.classList.remove('on');
+ if(!d.ghost){d.sl.classList.remove('empty');wear(d.k);return} // tocar = ponérselo
+ const gr=d.ghost.getBoundingClientRect();d.ghost.remove();
+ if(e.type==='pointerup'&&overBear(e.clientX,e.clientY))wear(d.k,gr);
+ else{fly(d.k,gr,d.r,()=>d.sl.classList.remove('empty'))} // vuelve a su lugar, sin error
+}
+addEventListener('pointerup',release);addEventListener('pointercancel',release);
+// tocar algo puesto: se lo saca y vuelve a la bandeja
+$('bear').addEventListener('pointerdown',e=>{
+ if(paused||dragging||busy)return;
+ const x=e.clientX,y=e.clientY;
+ const hit=[...$('bear').querySelectorAll('img[data-k]')].reverse().find(i=>{const r=i.getBoundingClientRect(),m=r.width*.15;return x>r.left+m&&x<r.right-m&&y>r.top+m&&y<r.bottom-m});
+ if(hit){takeOff(hit.dataset.k);idleT=performance.now()}
+ else{const b=$('bear');b.classList.add('happy');setTimeout(()=>b.classList.remove('happy'),350)}
+});
+$('next').addEventListener('pointerdown',e=>{if(paused||dragging)return;const n=$('next');n.classList.add('on');setTimeout(()=>n.classList.remove('on'),350);clearTimeout(doneT);doneT=null;advance()});
+
+// pista suave: si no toca nada por un rato, una cosa del lugar "respira"
+setInterval(()=>{
+ if(paused||dragging||!S||$('start'))return;
+ if(performance.now()-idleT<(hinted?14000:7000)||hinted>=2)return;
+ const k=S.goal.find(g=>!worn[g]);if(!k)return;
+ const sl=slotEl(k);if(!sl)return;
+ sl.classList.remove('hint');void sl.offsetWidth;sl.classList.add('hint');
+ if(hinted===0)speak('que');
+ hinted++;idleT=performance.now();
+},500);
+
+function rest(){paused=true;clearTimeout(doneT);$('rest').classList.add('on');speak('descanso',true)}
+function unlock(){
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
+}
+$('go').addEventListener('click',()=>{unlock();$('start').remove();setScene(activeScenes()[0],true)});
+
+// ---- menú de padres: mantener apretado el engranaje 3 s ----
+let holdT,holdStart;
+function holdTick(){const p=(performance.now()-holdStart)/3000;$('ring').style.setProperty('--p',Math.min(p,1));$('ring').style.opacity=p>.1?1:0;
+ if(p>=1){holdEnd();openMenu()}else holdT=requestAnimationFrame(holdTick)}
+function holdEnd(){cancelAnimationFrame(holdT);$('ring').style.opacity=0}
+$('gear').addEventListener('pointerdown',e=>{e.preventDefault();holdStart=performance.now();holdT=requestAnimationFrame(holdTick)});
+for(const ev of['pointerup','pointercancel','pointerleave'])$('gear').addEventListener(ev,holdEnd);
+const NAMES={playa:'Playa',lluvia:'Lluvia',nieve:'Nieve'};
+function openMenu(){paused=true;clearTimeout(doneT);doneT=null;
+ $('optScenes').innerHTML=Object.keys(SCENES).map(k=>`<label class="t"><span><img src="${IMG(SCENES[k].icon)}" alt="">${NAMES[k]}</span><input type="checkbox" data-s="${k}" ${opt.scenes[k]?'checked':''}></label>`).join('');
+ $('optAuto').checked=opt.auto;$('optVoice').checked=opt.voice;$('optSounds').checked=opt.sounds;$('optRest').value=String(opt.rest);
+ renderVoices();$('menu').classList.add('on')}
+$('optScenes').addEventListener('change',e=>{const k=e.target.dataset.s;if(!k)return;opt.scenes[k]=e.target.checked;
+ if(!activeScenes().some(s=>opt.scenes[s])){opt.scenes[k]=true;e.target.checked=true}saveOpt()});
+$('back').addEventListener('click',()=>{if(recState)toggleRec();$('menu').classList.remove('on');$('rest').classList.remove('on');paused=false;played=0;
+ if($('start'))return;const a=activeScenes();setScene(a.includes(sceneKey)?sceneKey:a[0])});
+$('optAuto').onchange=e=>{opt.auto=e.target.checked;saveOpt()};
+$('optVoice').onchange=e=>{opt.voice=e.target.checked;saveOpt()};
+$('optSounds').onchange=e=>{opt.sounds=e.target.checked;saveOpt()};
+$('optRest').onchange=e=>{opt.rest=+e.target.value;saveOpt()};
+renderVoices();loadRecs();
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>e.preventDefault());
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'})</script>
+</body>
+</html>
