@@ -54,9 +54,10 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
  <h1>Ajustes de Caminitos</h1>
  <p class="note">Sonidos, descanso y voces de la familia están en los Ajustes del menú principal (engranaje de arriba a la derecha, mantener apretado).</p>
  <h2 class="s">Juego</h2>
- <p class="note">La nena lleva cada animalito por el caminito hasta su casa. Practica el trazo con el dedo: primero rectas, después curvas y vueltas.</p>
- <label class="t">Nivel de los caminos <select id="optLevel"><option value="1">1 · Solo rectos</option><option value="2">2 · Rectos y curvas suaves</option><option value="3">3 · Con ondas y vueltas</option></select></label>
- <label class="t">Ancho del camino <select id="optWide"><option value="1">Muy ancho (más fácil)</option><option value="0">Ancho</option></select></label>
+ <p class="note">La nena lleva cada animalito por el caminito hasta su casa. Practica el trazo con el dedo. En los niveles más altos los caminos son más largos y vueltosos, más angostos, y el animalito solo avanza si el dedo va por el camino.</p>
+ <label class="t">Nivel <select id="optLevel"><option value="1">1 · Rectos</option><option value="2">2 · Curvas suaves</option><option value="3">3 · Ondas y vueltas</option><option value="4">4 · Caminos largos</option><option value="5">5 · Caminos difíciles</option><option value="6">6 · Con poca ayuda</option></select></label>
+ <p class="note" id="lvNote"></p>
+ <label class="t">Subir de nivel sola (cada 8 caminos) <input type="checkbox" id="optAuto"></label>
  <label class="t">Decir el nombre del animalito <input type="checkbox" id="optVoice"></label>
  <label class="t">Notitas al avanzar <input type="checkbox" id="optNotes"></label>
  <p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><button class="btn main" id="back">Volver al juego</button><a class="btn" href="../" style="text-decoration:none">Elegir otro juego</a></p>
@@ -91,8 +92,49 @@ const PATHS=[
  {lv:2,f:cubic([170,580],[520,600],[500,250],[830,250])},          // curva en S suave
  {lv:3,f:t=>[lerp(170,830,t),430-120*Math.sin(t*Math.PI*2)]},     // ondita
  {lv:3,f:t=>{const a=Math.PI*(1-t);return[512+290*Math.cos(a),560-330*Math.sin(a)]}}, // arco grande
- {lv:3,f:t=>{const a=Math.PI*(1.15-1.5*t);return[512+230*Math.cos(a),420-230*Math.sin(a)]}} // vuelta (3/4 de círculo)
+ {lv:3,f:t=>{const a=Math.PI*(1.15-1.5*t);return[512+230*Math.cos(a),420-230*Math.sin(a)]}}, // vuelta (3/4 de círculo)
+ // nivel 4: caminos largos que recorren toda la pantalla
+ {lv:4,f:spline([[150,170],[150,450],[230,610],[512,640],[794,610],[874,450],[874,220]])},          // U grande
+ {lv:4,f:rounded([[150,180],[150,620],[870,620]],140)},                                      // ele redondeada
+ {lv:4,f:t=>[lerp(130,894,t),410-140*Math.sin(t*Math.PI*3)]},                                       // onda y media
+ {lv:4,f:spline([[140,620],[420,620],[560,470],[420,300],[560,160],[880,170]])},                    // ese larga
+ // nivel 5: más vueltas, más precisión
+ {lv:5,f:t=>[lerp(130,894,t),410-95*Math.sin(t*Math.PI*6)]},                                        // tres ondas
+ {lv:5,f:t=>{const a=Math.PI*(1-3.4*t),r=290-200*t;return[512+r*Math.cos(a),400-r*Math.sin(a)*.95]}}, // caracol
+ {lv:5,f:spline([[140,200],[320,590],[512,200],[704,590],[884,200]])},                               // zigzag
+ {lv:5,f:rounded([[140,640],[140,500],[330,500],[330,350],[520,350],[520,200],[710,200],[710,330],[884,330],[884,600]],70)} // escalerita que sube y baja
 ];
+// une puntos con una curva suave (Catmull-Rom)
+function spline(P){return t=>{const n=P.length-1,u=Math.min(t*n,n-1e-9),i=Math.floor(u),f=u-i;
+ const p0=P[Math.max(i-1,0)],p1=P[i],p2=P[i+1],p3=P[Math.min(i+2,n)];
+ const c=(a,b,c2,d)=>.5*(2*b+(-a+c2)*f+(2*a-5*b+4*c2-d)*f*f+(-a+3*b-3*c2+d)*f*f*f);
+ return[c(p0[0],p1[0],p2[0],p3[0]),c(p0[1],p1[1],p2[1],p3[1])]}}
+// tramos rectos con esquinas redondeadas (radio r)
+function rounded(P,r){const pieces=[];let cur=P[0];
+ for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],c=P[i+1];
+  if(!c){pieces.push([cur,b]);break}
+  const d1=Math.hypot(b[0]-a[0],b[1]-a[1]),d2=Math.hypot(c[0]-b[0],c[1]-b[1]),k1=Math.min(r,d1/2)/d1,k2=Math.min(r,d2/2)/d2;
+  const p=[b[0]-(b[0]-a[0])*k1,b[1]-(b[1]-a[1])*k1],q=[b[0]+(c[0]-b[0])*k2,b[1]+(c[1]-b[1])*k2];
+  pieces.push([cur,p]);pieces.push([p,b,q]);cur=q}
+ return t=>{const u=Math.min(t*pieces.length,pieces.length-1e-9),i=Math.floor(u),f=u-i,pc=pieces[i];
+  return pc.length===2?[lerp(pc[0][0],pc[1][0],f),lerp(pc[0][1],pc[1][1],f)]:quad(pc[0],pc[1],pc[2])(f)}}
+// qué caminos y cuánta ayuda tiene cada nivel
+// road: ancho del camino; tol: cuánto puede alejarse el dedo y el animalito igual lo sigue;
+// ahead: cuánto puede adelantarse de un salto; guide: ms sin tocar hasta que aparece la guía; end: margen para llegar
+const LEVELS={
+ 1:{pool:[1],road:110,tol:160,grab:150,ahead:240,guide:4500,end:30,ani:150,place:190},
+ 2:{pool:[1,2],road:110,tol:160,grab:150,ahead:240,guide:4500,end:30,ani:150,place:190},
+ 3:{pool:[2,3],road:104,tol:150,grab:145,ahead:230,guide:4500,end:28,ani:150,place:190},
+ 4:{pool:[3,4],road:92,tol:120,grab:130,ahead:200,guide:6500,end:24,ani:135,place:170},
+ 5:{pool:[5],road:78,tol:85,grab:115,ahead:160,guide:9000,end:18,ani:120,place:160},
+ 6:{pool:[4,5],road:64,tol:55,grab:100,ahead:120,guide:14000,end:12,ani:115,place:150}};
+const LV_NOTE={1:'Caminos rectos, muy anchos. El animalito sigue al dedo aunque se salga bastante.',
+ 2:'Rectos y curvas suaves, muy anchos y con mucha ayuda. Es el nivel con el que empezó.',
+ 3:'Ondas y vueltas, todavía anchos y con mucha ayuda.',
+ 4:'Caminos largos que cruzan toda la pantalla, un poco más angostos y con menos ayuda.',
+ 5:'Muchas vueltas (ondas, caracol, zigzag, escalerita). Camino angosto: hay que ir con el dedo por el camino.',
+ 6:'Caminos largos y difíciles, angostos, casi sin ayuda: si el dedo se sale, el animalito se queda quieto. La guía casi no aparece.'};
+const L=()=>LEVELS[opt.level]||LEVELS[2];
 function sample(f,flip){
  const pts=[];let len=0;const cum=[];
  for(let i=0;i<=400;i++){let [x,y]=f(i/400);if(flip)x=1024-x;
@@ -104,7 +146,7 @@ const at=(P,s)=>{s=Math.max(0,Math.min(P.len,s));let lo=0,hi=P.cum.length-1;whil
  const seg=P.cum[hi]-P.cum[lo]||1,u=(s-P.cum[lo])/seg,a=P.pts[lo],b=P.pts[hi];return[lerp(a[0],b[0],u),lerp(a[1],b[1],u)]};
 
 // ---- opciones ----
-let opt={level:2,wide:1,voice:true,notes:true};
+let opt={level:2,voice:true,notes:true,auto:false};
 try{Object.assign(opt,JSON.parse(localStorage.getItem('caminos.opt')||'{}'))}catch(e){}
 const saveOpt=()=>{try{localStorage.setItem('caminos.opt',JSON.stringify(opt))}catch(e){}};
 
@@ -138,18 +180,18 @@ Comun.voces('caminos',WORDS).then(r=>Object.assign(recs,r));
 
 // ---- ronda ----
 const el=(tag,attrs,parent)=>{const n=document.createElementNS(NS,tag);for(const a in attrs)n.setAttribute(a,attrs[a]);parent&&parent.appendChild(n);return n};
-let R=null,lastPath=-1,lastKind='',colorI=0,rounds=0,paused=false;
-const A=150,PLACE=190; // tamaño del animalito y del destino (unidades de diseño)
+let R=null,lastPath=-1,lastKind='',colorI=0,rounds=0,paused=false,atLevel=0;
 function newRound(){
  scene.innerHTML='';
- const pool=PATHS.map((p,i)=>i).filter(i=>PATHS[i].lv<=opt.level);
+ const lv=L(),A=lv.ani,PLACE=lv.place;
+ const pool=PATHS.map((p,i)=>i).filter(i=>lv.pool.includes(PATHS[i].lv));
  let pi;do{pi=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&pi===lastPath);lastPath=pi;
  let kind;do{kind=KINDS[Math.floor(Math.random()*KINDS.length)]}while(kind.k===lastKind);lastKind=kind.k;
  const flip=!PATHS[pi].v&&Math.random()<.5;
  const P=sample(PATHS[pi].f,flip);
  const pts=P.pts.map(p=>p.join(',')).join(' ');
  const g=el('g',{class:'fade',opacity:0},scene);
- const roadW=opt.wide?110:84;
+ const roadW=lv.road;
  el('polyline',{points:pts,fill:'none',stroke:'#fff','stroke-width':roadW,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.85},g);
  el('polyline',{points:pts,fill:'none',stroke:'#D9E8D0','stroke-width':8,'stroke-linecap':'round','stroke-dasharray':'2 26',opacity:.9},g);
  const col=TRAIL[colorI++%TRAIL.length];
@@ -160,7 +202,7 @@ function newRound(){
  const guide=el('circle',{r:30,fill:'#fff',opacity:0,stroke:col,'stroke-width':5,'stroke-opacity':.5},g);
  const ani=el('g',{},g);
  ani.innerHTML=`<g style="transition:transform .35s ease;transform-box:fill-box;transform-origin:center"><image href="${IMG(kind.k)}" x="${-A/2}" y="${-A/2}" width="${A}" height="${A}"/></g>`;
- R={P,kind,trail,place,ani,guide,s:0,max:0,ptr:null,done:false,lastNote:0,idle:performance.now(),guideT:null};
+ R={P,kind,trail,place,ani,guide,lv,s:0,max:0,ptr:null,done:false,lastNote:0,idle:performance.now(),guideT:null};
  placeAnimal();
  requestAnimationFrame(()=>requestAnimationFrame(()=>g.setAttribute('opacity',1)));
  setTimeout(()=>{if(R&&!R.done&&!paused)speak(kind.k)},600);
@@ -169,7 +211,7 @@ function placeAnimal(){const [x,y]=at(R.P,R.s);R.ani.setAttribute('transform',`t
 function toDesign(e){const m=scene.getScreenCTM();if(!m)return[0,0];const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[p.x,p.y]}
 // busca el punto del camino más cercano al dedo, cerca de donde está el animalito
 function project(x,y){
- const P=R.P,lo=R.s-140,hi=R.s+240;let best=null,bd=1e9;
+ const P=R.P,lo=R.s-140,hi=R.s+R.lv.ahead;let best=null,bd=1e9;
  for(let i=0;i<P.pts.length;i++){const s=P.cum[i];if(s<lo)continue;if(s>hi)break;
   const d=Math.hypot(P.pts[i][0]-x,P.pts[i][1]-y);if(d<bd){bd=d;best=s}}
  return{best,bd};
@@ -177,7 +219,7 @@ function project(x,y){
 scene.addEventListener('pointerdown',e=>{
  if(!R||R.done||paused||R.ptr!==null)return; // un solo dedo a la vez
  const [x,y]=toDesign(e),[ax,ay]=at(R.P,R.s);
- const near=Math.hypot(x-ax,y-ay)<(opt.wide?150:120)||project(x,y).bd<(opt.wide?70:50);
+ const near=Math.hypot(x-ax,y-ay)<R.lv.grab||project(x,y).bd<R.lv.road*.6;
  if(!near){wiggle();return}
  e.preventDefault();R.ptr=e.pointerId;try{scene.setPointerCapture(e.pointerId)}catch(_){}
  hideGuide();R.idle=performance.now();
@@ -190,12 +232,12 @@ scene.addEventListener('pointerup',up);scene.addEventListener('pointercancel',up
 function move(x,y){
  if(R.done)return;
  const {best,bd}=project(x,y);
- if(best===null||bd>(opt.wide?160:120))return; // dedo lejos: el animalito espera donde está
+ if(best===null||bd>R.lv.tol)return; // dedo lejos: el animalito espera donde está
  R.s=best;placeAnimal();
  if(R.s>R.max){R.max=R.s;R.trail.setAttribute('stroke-dasharray',`${R.max} ${R.P.len+50}`)}
  const step=Math.floor(R.max/(R.P.len/7));
  if(step>R.lastNote){R.lastNote=step;note(step-1)}
- if(R.s>=R.P.len-30)arrive();
+ if(R.s>=R.P.len-R.lv.end)arrive();
 }
 function wiggle(){const g=R.ani.firstChild;g.style.transform='scale(1.08)';setTimeout(()=>g.style.transform='',350);R.idle=performance.now()}
 function arrive(){
@@ -207,7 +249,8 @@ function arrive(){
  R.ani.style.transform=`translate(${x}px,${y+(R.kind.to==='casa'?20:0)}px) scale(.75)`;
  R.place.firstChild.style.transform='scale(1.08)';Calma.contento(R.place.firstChild);
  chime();setTimeout(()=>speak('llego'),350);
- rounds++;
+ rounds++;atLevel++;
+ if(opt.auto&&atLevel>=8&&opt.level<6){opt.level++;atLevel=0;saveOpt()}
  setTimeout(()=>{R.place.firstChild.style.transform=''},700);
  setTimeout(()=>{
   scene.firstChild&&scene.firstChild.setAttribute('opacity',0);
@@ -224,7 +267,7 @@ function runGuide(){
   if(u<1)me.guideT=requestAnimationFrame(step);else{me.guideT=null;me.guide.setAttribute('opacity',0);me.idle=performance.now()}};
  R.guideT=requestAnimationFrame(step);
 }
-setInterval(()=>{if(R&&!R.done&&!paused&&R.ptr===null&&!R.guideT&&performance.now()-R.idle>(rounds===0&&R.max===0?1500:4500))runGuide()},300);
+setInterval(()=>{if(R&&!R.done&&!paused&&R.ptr===null&&!R.guideT&&performance.now()-R.idle>(rounds===0&&R.max===0&&R.lv.guide<6000?1500:R.lv.guide))runGuide()},300);
 
 function rest(){paused=true;scene.innerHTML='';R=null;$('rest').classList.add('on');speak('descanso',true)}
 function unlock(){
@@ -234,10 +277,10 @@ function unlock(){
 $('go').addEventListener('click',()=>{unlock();$('start').remove();Comun.empezar();newRound()});
 
 // ---- menú de padres: engranaje de la esquina (comun.js) ----
-function openMenu(){paused=true;hideGuide();$('optLevel').value=String(opt.level);$('optWide').value=opt.wide?'1':'0';$('optVoice').checked=opt.voice;$('optNotes').checked=opt.notes;$('menu').classList.add('on')}
+function openMenu(){paused=true;hideGuide();$('optLevel').value=String(opt.level);$('lvNote').textContent=LV_NOTE[opt.level]||'';$('optAuto').checked=opt.auto;$('optVoice').checked=opt.voice;$('optNotes').checked=opt.notes;$('menu').classList.add('on')}
 $('back').addEventListener('click',()=>{Comun.empezar();$('menu').classList.remove('on');$('rest').classList.remove('on');paused=false;rounds=0;if($('start'))return;newRound()});
-$('optLevel').onchange=e=>{opt.level=+e.target.value;saveOpt()};
-$('optWide').onchange=e=>{opt.wide=e.target.value==='1'?1:0;saveOpt()};
+$('optLevel').onchange=e=>{opt.level=+e.target.value;atLevel=0;$('lvNote').textContent=LV_NOTE[opt.level];saveOpt()};
+$('optAuto').onchange=e=>{opt.auto=e.target.checked;saveOpt()};
 $('optVoice').onchange=e=>{opt.voice=e.target.checked;saveOpt()};
 $('optNotes').onchange=e=>{opt.notes=e.target.checked;saveOpt()};
 Comun.esquina({juego:'caminos',ajustes:openMenu,pausar:hideGuide,seguir:()=>{if($('rest').classList.contains('on'))$('back').click()}});
