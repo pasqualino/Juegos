@@ -68,8 +68,11 @@ def main():
         ref_txt = ref.with_suffix('.txt').read_text().strip()
         vel = float(arg('velocidad', VELOCIDAD))
         for i, (k, decir) in enumerate(falta):
+            # Sin ¡ ni ¿ al principio: el modelo los pronuncia como una sílaba de más
+            # ("o uno", "para dos"). Los ! y ? del final sí van, dan la entonación.
+            texto = decir.replace('¡', '').replace('¿', '')
             with tempfile.NamedTemporaryFile(suffix='.wav') as w:
-                tts.infer(ref_file=str(ref), ref_text=ref_txt, gen_text=decir,
+                tts.infer(ref_file=str(ref), ref_text=ref_txt, gen_text=texto,
                           file_wave=w.name, speed=vel, remove_silence=True, seed=7)
                 pulir(w.name, VOZ / archivo(k))
             print(f'{i + 1}/{len(falta)} {decir}', flush=True)
