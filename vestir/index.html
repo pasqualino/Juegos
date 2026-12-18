@@ -22,11 +22,20 @@ img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 #scene{position:absolute;inset:0;transition:opacity .6s ease}
 .deco{position:absolute}
 .fall{position:absolute;top:-60px;opacity:.55;animation:fall linear infinite}
-@keyframes fall{to{transform:translateY(900px)}}
+@keyframes fall{to{transform:translateY(var(--fall,900px))}}
 #bear{position:absolute;left:230px;top:230px;width:430px;height:430px;transition:transform .35s ease}
 #bear>img{position:absolute}
 #bear.happy{transform:scale(1.04)}
 #tray{position:absolute;right:34px;top:96px;display:flex;flex-direction:column;gap:22px}
+/* pantalla muy ancha (teléfono horizontal): bandeja de 2x2 con cosas más grandes */
+#stage.ancho #tray{display:grid;grid-template-columns:170px 170px;top:50%;transform:translateY(-50%)}
+#stage.ancho .slot{width:170px;height:170px}#stage.ancho .slot img{width:118px;height:118px}
+/* vertical: bandeja en fila abajo */
+#stage.alto #tray{flex-direction:row;right:auto;left:50%;top:auto;bottom:70px;transform:translateX(-50%)}
+#stage.alto .slot{width:150px;height:150px}#stage.alto .slot img{width:104px;height:104px}
+/* teléfono vertical (muy alto): bandeja 2x2 grande abajo */
+#stage.alto.alto2 #tray{display:grid;grid-template-columns:200px 200px}
+#stage.alto.alto2 .slot{width:200px;height:200px}#stage.alto.alto2 .slot img{width:138px;height:138px}
 .slot{width:128px;height:128px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(63,74,102,.10);display:grid;place-items:center;transition:transform .35s ease,opacity .35s ease;touch-action:none}
 .slot img{width:88px;height:88px;transition:opacity .3s ease}
 .slot.empty{opacity:.6}
@@ -132,7 +141,29 @@ const saveOpt=()=>{try{localStorage.setItem('vestir.opt',JSON.stringify(opt))}ca
 
 // ---- tamaño: el escenario de 1024x768 se ajusta a la pantalla ----
 let K=1;
-function fit(){K=Math.min(innerWidth/1024,innerHeight/768);$('stage').style.transform=`scale(${K}) translate(-512px,-384px)`}
+// El escenario se agranda hacia el lado que sobra: en pantallas muy anchas la bandeja va a la derecha
+// en 2x2 y el osito al centro; en vertical la bandeja va en fila abajo. Las cosas del suelo (sombrilla,
+// muñeco de nieve) se mueven con la línea del piso.
+let LY={ox:0,gy:0,w:1024,h:768};
+function fit(){
+ const vw=innerWidth,vh=innerHeight,st=$('stage');
+ let w=1024,h=768;
+ if(vh>vw*1.05){K=vw/768;w=768;h=vh/K}
+ else{K=Math.min(vw/1024,vh/768);w=Math.min(vw/K,1024*1.5)}
+ const line=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--line'))/100||.66;
+ const alto=h>768,ancho=w>=1300,alto2=h>=1300,trayH=alto2?422:150;
+ st.classList.toggle('alto',alto);st.classList.toggle('ancho',ancho);st.classList.toggle('alto2',alto2);
+ st.style.width=w+'px';st.style.height=h+'px';st.style.setProperty('--fall',(h+130)+'px');
+ st.style.transform=`scale(${K}) translate(${-w/2}px,${-h/2}px)`;
+ // osito: centrado en lo que deja libre la bandeja; la línea del piso le cruza la panza como en tablet
+ const bl=alto?(w-430)/2-40:ancho?(w-396-430)/2-40:230+(w-1024)/2;
+ const bt=alto?Math.min(line*h-277,h-70-trayH-30-430):230;
+ LY={ox:alto?-60:ancho?bl-230:(w-1024)/2,gy:alto?bt-230:0,w,h};
+ Object.assign($('bear').style,{left:bl+'px',top:bt+'px'});
+ placeDeco();
+}
+function placeDeco(){$('scene').querySelectorAll('.deco').forEach(d=>{const x=+d.dataset.x,y=+d.dataset.y;
+ d.style.left=Math.max(10,x+LY.ox)+'px';d.style.top=(y>300?y+LY.gy:y)+'px'})}
 addEventListener('resize',fit);fit();
 
 // ---- audio ----
@@ -190,8 +221,8 @@ function setScene(k,first){
  const build=()=>{
   document.documentElement.style.setProperty('--sky',S.sky);document.documentElement.style.setProperty('--ground',S.ground);document.documentElement.style.setProperty('--line',S.line);
   document.querySelector('meta[name=theme-color]').content=S.theme;
-  sc.innerHTML=S.deco.map(([n,x,y,w])=>`<img class="deco" src="${IMG(n)}" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px">`).join('');
-  if(S.fall)for(let i=0;i<7;i++)sc.insertAdjacentHTML('beforeend',`<img class="fall" src="${IMG(S.fall)}" alt="" style="left:${60+i*110+Math.random()*50}px;width:${S.fall==='gota'?26:34}px;animation-duration:${9+Math.random()*5}s;animation-delay:${-Math.random()*12}s">`);
+  sc.innerHTML=S.deco.map(([n,x,y,w])=>`<img class="deco" src="${IMG(n)}" alt="" data-x="${x}" data-y="${y}" style="width:${w}px;height:${w}px">`).join('');fit();
+  if(S.fall)for(let i=0;i<7;i++)sc.insertAdjacentHTML('beforeend',`<img class="fall" src="${IMG(S.fall)}" alt="" style="left:${(60+i*110+Math.random()*50)*LY.w/1024}px;width:${S.fall==='gota'?26:34}px;animation-duration:${9+Math.random()*5}s;animation-delay:${-Math.random()*12}s">`);
   // sacarle todo al osito
   worn={};$('bear').querySelectorAll('img[data-k]').forEach(i=>i.remove());
   // bandeja: lo que va con el lugar (hasta 3) + 1 cosa libre
