@@ -54,6 +54,7 @@ window.PALABRAS = {
   {"k":"azul","say":"azul","c":"#7FB7D9"},
   {"k":"amarillo","say":"amarillo","c":"#F6D27A"},
   {"k":"verde","say":"verde","c":"#9CCB86"},
+  {"k":"durmiendo","say":"Shh, está durmiendo.","c":"#6573A0"},
   {"k":"descanso","say":"¡Muy bien! ¿Descansamos?","img":"sol"}
  ],
  caminos: [
