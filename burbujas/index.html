@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Burbujas</title>
-<meta name="claude:search" content="Juego tranquilo para niños pequeños: burbujas de colores suben despacio sobre un fondo celeste y se revientan con un toque suave. Opcionalmente una voz dice el color y las burbujas llevan un animalito adentro. Tiene un menú escondido para padres.">
+<meta name="claude:search" content="Juego tranquilo para niños pequeños: burbujas de colores suben sobre un fondo celeste y se revientan con un toque suave; las que traen un animalito dormido no se revientan. Opcionalmente una voz dice el color y las burbujas llevan un animalito adentro. Tiene un menú escondido para padres.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#E6F4FB">
 <style>
@@ -16,6 +16,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .b{position:absolute;left:0;top:0;border-radius:50%;display:grid;place-items:center;will-change:transform;background:url(../img/fondo/burbuja-textura.webp) center/100% 100%,var(--c);opacity:.9;
  -webkit-mask:url(../img/fondo/burbuja-mascara.webp) center/100% 100%;mask:url(../img/fondo/burbuja-mascara.webp) center/100% 100%}
 .b svg,.b img{width:62%;height:62%;pointer-events:none;-webkit-user-drag:none}
+.b.zz img{rotate:-14deg}
+.b i{position:absolute;right:24%;top:9%;font:800 calc(var(--s)*.21)/1 "Baloo 2",system-ui,sans-serif;color:#fff;font-style:normal;opacity:.9;pointer-events:none}
+.b i+i{right:12%;top:22%;font-size:calc(var(--s)*.14)}
 .b.pop{transition:transform .3s ease-out,opacity .3s ease-out;opacity:0}
 .d{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--c);opacity:.8;transition:transform .6s ease-out,opacity .6s ease-out;pointer-events:none}
 #start{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:var(--bg)}
@@ -62,6 +65,8 @@ select{font:600 16px "Nunito",system-ui,sans-serif;min-height:44px;border-radius
  <h2 class="s">Juego</h2>
  <label class="t">Decir el color al reventar <input type="checkbox" id="optVoice"></label>
  <label class="t">Animalito dentro de la burbuja <input type="checkbox" id="optAnimal"></label>
+ <label class="t">Animalitos dormidos (no se revientan) <input type="checkbox" id="optSleep"></label>
+ <label class="t">Velocidad <select id="optSpeed"><option value="tranquilo">Tranquilo</option><option value="normal">Normal</option><option value="rapido">Rápido</option></select></label>
  <p style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><button class="btn main" id="back">Volver al juego</button><a class="btn" href="../" style="text-decoration:none">Elegir otro juego</a></p>
 </div></div>
 <script src="../comun.js"></script>
@@ -74,10 +79,12 @@ const COLORS=[
 const ANIMALS={};
 ['perro','gato','conejo','oso','pollito','pez2','rana','leon','tortuga','elefante'].forEach(k=>ANIMALS[k]=`<img src="../img/${k}.svg" alt="" draggable="false">`);
 const ANIMAL_KEYS=Object.keys(ANIMALS);
-const MAX=4,RISE=13;
+const SPEEDS={tranquilo:{rise:12,gap:1400,max:4},normal:{rise:7,gap:650,max:5},rapido:{rise:5,gap:400,max:6}};
+const SP=()=>SPEEDS[opt.speed]||SPEEDS.normal;
+const NOCHE='#6573A0';// burbuja de animalito dormido
 const $=i=>document.getElementById(i);
 const stage=$('stage');
-let opt={voice:true,animal:false};
+let opt={voice:true,animal:false,sleep:true,speed:'normal'};
 try{Object.assign(opt,JSON.parse(localStorage.getItem('burbujas.opt')||'{}'))}catch(e){}
 const saveOpt=()=>{try{localStorage.setItem('burbujas.opt',JSON.stringify(opt))}catch(e){}};
 
@@ -90,6 +97,13 @@ function plop(){
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.2);
  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22);
 }
+function boing(){
+ if(!Comun.opt.sonidos||!ac)return;
+ const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+ o.type='sine';o.frequency.setValueAtTime(170,t);o.frequency.linearRampToValueAtTime(290,t+.12);o.frequency.linearRampToValueAtTime(200,t+.32);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.38);
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4);
+}
 const recs={};
 let speaking=false;
 function speak(word,force){
@@ -98,7 +112,7 @@ function speak(word,force){
  if(recs[word]){const a=new Audio(recs[word]);a.onended=a.onerror=done;a.play().catch(done);return}
  Comun.decir(WORDS.find(w=>w.k===word)?.say||word,{volumen:.9}).then(done);setTimeout(done,2500);
 }
-const WORDS=[...COLORS.map(c=>({k:c.k,say:c.k,c:c.c})),{k:'descanso',say:'¡Muy bien! ¿Descansamos?',img:'sol'}];
+const WORDS=[...COLORS.map(c=>({k:c.k,say:c.k,c:c.c})),{k:'durmiendo',say:'Shh, está durmiendo.',c:NOCHE},{k:'descanso',say:'¡Muy bien! ¿Descansamos?',img:'sol'}];
 
 // ---- voces de la familia (se graban en Ajustes del menú principal) ----
 Comun.voces('burbujas',WORDS).then(r=>Object.assign(recs,r));
@@ -107,16 +121,25 @@ Comun.voces('burbujas',WORDS).then(r=>Object.assign(recs,r));
 const bubbles=[];let W,H,S;
 function size(){W=innerWidth;H=innerHeight;S=Math.round(Math.min(Math.max(Math.min(W,H)*.3,130),240))}
 size();addEventListener('resize',size);
-let lastCol=-1,lastAni='';
-function spawn(){
+let lastCol=-1,lastAni='',lastSleep=true;
+function spawn(startY){
+ const sleep=opt.sleep&&!lastSleep&&Math.random()<.3;lastSleep=sleep;
  let ci;do{ci=Math.floor(Math.random()*COLORS.length)}while(ci===lastCol);lastCol=ci;
  const col=COLORS[ci],el=document.createElement('div');
- el.className='b';el.style.cssText=`width:${S}px;height:${S}px;--c:${col.c}`;
- if(opt.animal){let a;do{a=ANIMAL_KEYS[Math.floor(Math.random()*ANIMAL_KEYS.length)]}while(a===lastAni);lastAni=a;el.innerHTML=ANIMALS[a]}
- let x,tries=0;do{x=Math.random()*(W-S)}while(tries++<12&&bubbles.some(b=>b.y>H-S*1.6&&Math.abs(b.x-x)<S*1.05));
- const b={el,col,x,y:H+10,ph:Math.random()*6.28,sp:(H+S)/(RISE*(0.9+Math.random()*.25)),alive:true};
- el.addEventListener('pointerdown',ev=>{ev.preventDefault();pop(b)});
+ el.className='b'+(sleep?' zz':'');el.style.cssText=`width:${S}px;height:${S}px;--s:${S}px;--c:${sleep?NOCHE:col.c}`;
+ if(opt.animal||sleep){let a;do{a=ANIMAL_KEYS[Math.floor(Math.random()*ANIMAL_KEYS.length)]}while(a===lastAni);lastAni=a;el.innerHTML=ANIMALS[a]+(sleep?'<i>z</i><i>z</i>':'')}
+ let x,tries=0;do{x=14+Math.random()*Math.max(0,W-S-28)}while(tries++<12&&bubbles.some(b=>Math.abs(b.y-(startY??H+10))<S*1.6&&Math.abs(b.x-x)<S*1.05));
+ const b={el,col,sleep,x,y:startY??H+10,ph:Math.random()*6.28,sp:(H+S)/(SP().rise*(0.9+Math.random()*.25)),alive:true};
+ el.addEventListener('pointerdown',ev=>{ev.preventDefault();sleep?nudge(b):pop(b)});
+ if(sleep)Calma.respirar(el.querySelectorAll('i'),{px:4,dur:2200});
  stage.appendChild(el);bubbles.push(b);
+}
+// animalito dormido: no se revienta; la burbuja dice "no" moviéndose de lado y la voz pide silencio
+function nudge(b){
+ boing();speak('durmiendo',true);
+ if(Calma.quieto||b.shake)return;
+ b.shake=b.el.animate([{translate:'0 0'},{translate:'-12px 0'},{translate:'12px 0'},{translate:'-8px 0'},{translate:'6px 0'},{translate:'0 0'}],{duration:650,easing:'ease-in-out'});
+ b.shake.finished.catch(()=>{}).then(()=>b.shake=null);
 }
 function pop(b){
  if(!b.alive)return;b.alive=false;plop();speak(b.col.k);
@@ -129,6 +152,7 @@ function pop(b){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform=`translate(${cx-7+Math.cos(a)*r}px,${cy-7+Math.sin(a)*r}px) scale(.4)`;d.style.opacity=0}));
   setTimeout(()=>d.remove(),650)}
  bubbles.splice(bubbles.indexOf(b),1);
+ if(bubbles.filter(x=>!x.sleep).length<2)nextSpawn=0;
 }
 let last=0,nextSpawn=0,running=false,paused=false;
 function frame(t){
@@ -136,7 +160,7 @@ function frame(t){
  const dt=Math.min((t-(last||t))/1000,.05);last=t;
  if(!paused){
   if(Comun.descansar()){rest();}
-  else if(t>nextSpawn&&bubbles.length<MAX){spawn();nextSpawn=t+1400+Math.random()*1400}
+  else if(t>nextSpawn&&bubbles.length<SP().max){spawn();nextSpawn=t+SP().gap*(1+Math.random())}
   for(const b of [...bubbles]){
    b.y-=b.sp*dt;b.ph+=dt*.9;
    b.el.style.transform=`translate(${b.x+Math.sin(b.ph)*14}px,${b.y}px)`;
@@ -150,14 +174,16 @@ function unlock(){
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
  try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
 }
-$('go').addEventListener('click',()=>{unlock();$('start').remove();Comun.empezar();running=true;nextSpawn=0;requestAnimationFrame(frame)});
+$('go').addEventListener('click',()=>{unlock();$('start').remove();Comun.empezar();running=true;lastSleep=true;spawn(H*.35);spawn(H*.7);nextSpawn=0;requestAnimationFrame(frame)});
 document.addEventListener('visibilitychange',()=>{last=0});
 
 // ---- menú de padres: engranaje de la esquina (comun.js) ----
-function openMenu(){paused=true;$('optVoice').checked=opt.voice;$('optAnimal').checked=opt.animal;$('menu').classList.add('on')}
+function openMenu(){paused=true;$('optVoice').checked=opt.voice;$('optAnimal').checked=opt.animal;$('optSleep').checked=opt.sleep;$('optSpeed').value=opt.speed;$('menu').classList.add('on')}
 $('back').addEventListener('click',()=>{Comun.empezar();$('menu').classList.remove('on');$('rest').classList.remove('on');paused=false;last=0});
 $('optVoice').onchange=e=>{opt.voice=e.target.checked;saveOpt()};
 $('optAnimal').onchange=e=>{opt.animal=e.target.checked;saveOpt()};
+$('optSleep').onchange=e=>{opt.sleep=e.target.checked;saveOpt()};
+$('optSpeed').onchange=e=>{opt.speed=e.target.value;saveOpt()};
 Comun.esquina({juego:'burbujas',ajustes:openMenu,pausar:()=>{paused=true},seguir:()=>{if($('rest').classList.contains('on'))$('back').click();else{paused=false;last=0}}});
 Comun.icono($('go'),'burbujas','16%');Calma.respirar($('go'));
 document.addEventListener('gesturestart',e=>e.preventDefault());
