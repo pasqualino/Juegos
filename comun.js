@@ -34,6 +34,26 @@
   function icono(el, juego, inset = '9%') {
     estilo();
     el.innerHTML = `<div class="cm-ic" style="inset:${inset}">${ICONOS[juego] || ''}</div>`;
+    if (el.id === 'go') pantallaEmpezar(el);
+  }
+  // Pantalla de empezar de cada juego: el juego espera un toque (hace falta uno para que
+  // suene la voz en iPad). Para que se entienda: botón verde de "play" pegado al dibujo,
+  // una onda suave que sale del círculo cada tanto, y toda la pantalla sirve para empezar.
+  // Si los dibujos todavía no llegaron, tres puntitos de colores en su lugar.
+  function pantallaEmpezar(go) {
+    go.classList.add('cm-go');
+    go.insertAdjacentHTML('beforeend', '<span class="cm-onda"></span><span class="cm-play"><i></i></span><span class="cm-cargando"><i></i><i></i><i></i></span>');
+    const imgs = [...go.querySelectorAll('.cm-ic img')];
+    const pendientes = imgs.filter(i => !i.complete);
+    if (pendientes.length) {
+      go.classList.add('cm-espera');
+      let n = pendientes.length;
+      const listo = () => { if (--n <= 0) go.classList.remove('cm-espera'); };
+      pendientes.forEach(i => { i.addEventListener('load', listo, { once: true }); i.addEventListener('error', listo, { once: true }); });
+      setTimeout(() => go.classList.remove('cm-espera'), 6000);
+    }
+    const fondo = go.closest('#start');
+    if (fondo) fondo.addEventListener('click', e => { if (e.target === fondo) go.click(); });
   }
 
   // ---- ajustes generales ----
@@ -152,6 +172,22 @@
   // ---- botón de la esquina ----
   const CSS = `
 .cm-ic{position:absolute;pointer-events:none;container-type:size}
+.cm-go{overflow:visible;-webkit-tap-highlight-color:transparent}
+.cm-go .cm-ic{transition:opacity .4s}
+.cm-go.cm-espera .cm-ic{opacity:0}
+.cm-go>span{position:absolute;pointer-events:none}
+.cm-onda{inset:0;border-radius:50%;border:4px solid rgba(94,140,134,.45);opacity:0;animation:cm-onda 2.8s cubic-bezier(.2,.6,.4,1) infinite}
+@keyframes cm-onda{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.32);opacity:0}}
+.cm-play{right:-2%;bottom:-2%;width:30%;aspect-ratio:1;border-radius:50%;background:#5E8C86;border:5px solid #fff;box-sizing:border-box;box-shadow:0 4px 10px rgba(46,52,56,.16);animation:cm-latir 1.6s ease-in-out infinite}
+.cm-play i{position:absolute;left:36%;top:27%;width:38%;height:46%;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%);border-radius:3px}
+@keyframes cm-latir{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.cm-cargando{inset:0;display:flex;align-items:center;justify-content:center;gap:5%;opacity:0;transition:opacity .3s}
+.cm-espera .cm-cargando{opacity:1}
+.cm-cargando i{width:9%;aspect-ratio:1;border-radius:50%;background:#E7766A;animation:cm-salto 1.1s ease-in-out infinite}
+.cm-cargando i:nth-child(2){background:#F6D27A;animation-delay:.18s}
+.cm-cargando i:nth-child(3){background:#7FB7D9;animation-delay:.36s}
+@keyframes cm-salto{0%,100%{transform:translateY(0)}40%{transform:translateY(-55%)}}
+@media (prefers-reduced-motion:reduce){.cm-onda,.cm-play,.cm-cargando i{animation:none}}
 .cm-ic img,.cm-ic svg,.cm-ic b{position:absolute;pointer-events:none}
 .cm-num{font:800 45cqw "Baloo 2",system-ui,sans-serif;text-align:center;line-height:1;-webkit-text-stroke:.14em #fff;paint-order:stroke fill;text-shadow:0 .05em .1em rgba(46,52,56,.14)}
 #cm-esq{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:68px;height:68px;z-index:40;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.55);opacity:.5;touch-action:none;-webkit-tap-highlight-color:transparent;transition:opacity .3s}
