@@ -41,6 +41,16 @@ def indice(lista):
     return mapa
 
 
+# El modelo lee la "ll" (y la "y" antes de vocal) como una "l": "leva la paja". Se la escribimos
+# como suena en rioplatense. LL = 'y' o 'sh' (elegido de oído por Marcos).
+LL = 'sh'
+
+
+def como_suena(t):
+    t = re.sub(r'll|y(?=[aeiouáéíóú])', LL, t)
+    return re.sub(r'Ll|Y(?=[aeiouáéíóú])', LL.capitalize(), t)
+
+
 def arg(nombre, si_no):
     return next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--' + nombre + '=')), si_no)
 
@@ -53,6 +63,9 @@ def main():
     if '--indice' in sys.argv:
         print(len(indice(lista)), 'en voz.js'); return
     falta = [(k, d) for k, d in lista.items() if '--rehacer' in sys.argv or not (VOZ / archivo(k)).exists()]
+    solo = arg('solo', None)  # --solo=regex: rehace solo las frases que coinciden (aunque existan)
+    if solo:
+        falta = [(k, d) for k, d in lista.items() if re.search(solo, d)]
     parte = arg('parte', None)  # p. ej. --parte=0/2
     if parte:  # para correr varios a la vez
         i, n = map(int, parte.split('/'))
@@ -75,7 +88,7 @@ def main():
         for i, (k, decir) in enumerate(falta):
             # Sin ¡ ni ¿ al principio: el modelo los pronuncia como una sílaba de más
             # ("o uno", "para dos"). Los ! y ? del final sí van, dan la entonación.
-            texto = decir.replace('¡', '').replace('¿', '')
+            texto = como_suena(decir.replace('¡', '').replace('¿', ''))
             corta = len(texto.encode()) < 20
             dur = ref_seg + max(0.8, 0.09 * len(texto.encode())) if corta else None
             for semilla in (7, 11, 23, 42):  # a veces sale mudo: se prueba con otra semilla
