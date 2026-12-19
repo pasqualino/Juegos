@@ -39,5 +39,11 @@ voz de ~20 s leyendo, con el tono con que se le habla a la nena:
 > ¡Qué lindo! ¿Dónde está el osito? ¡Ahí está! Había una vez tres chanchitos. ¡Llegó el lobo! ¿Descansamos un ratito?
 
 El molde (≤ 12 s) se arma con frases sueltas de esa nota y su texto exacto. En una Mac con chip M
-`generar-mac.sh` hace todo (molde + 338 frases en ~20-30 min) y deja un zip; la grabación nunca
-se sube al repo.
+`generar-mac.sh` hace todo y deja un zip; la grabación nunca se sube al repo. Los tramos de
+`generar-mac.sh` sirven solo para la grabación con la que se midieron: con una nota nueva hay que
+medirlos de nuevo (los silencios con `silencedetect` de ffmpeg y el texto con Whisper).
+
+**Voz actual de `voz/`:** la de Marcos (nota del 2026-12-18 a la noche, molde de 11,3 s con 8 frases,
+velocidad 0,85). Generada en una MacBook con M4: ~30 s por frase con la GPU (unas 3 h para las 338);
+correr varias tandas a la vez no rinde más. Whisper (`verificar.py`) marcó 10; se rehicieron con
+otras semillas.
