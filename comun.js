@@ -136,28 +136,48 @@
   // la dice la voz del sistema. Las grabaciones de la familia las resuelve cada juego antes.
   const clave = t => String(t).toLowerCase().replace(/[¡!¿?.,…:;"]/g, ' ').replace(/\s+/g, ' ').trim();
   (() => { const sc = document.createElement('script'); sc.src = raiz + 'voz/voz.js'; document.head.appendChild(sc); })();
-  let vozActual = null, esVoz = null;
+  let esVoz = null, turno = 0;
   const elegirVoz = () => { const v = speechSynthesis.getVoices();
     esVoz = v.find(x => /es[-_]AR/i.test(x.lang)) || v.find(x => /es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang)) || v.find(x => /^es/i.test(x.lang)) || null; };
   if ('speechSynthesis' in window) { elegirVoz(); speechSynthesis.addEventListener('voiceschanged', elegirVoz); }
+  // Un solo reproductor para toda la voz, "desbloqueado" con el primer toque: en iPad/iPhone un
+  // Audio nuevo que arranca desde un temporizador (no desde un toque) a veces no suena, y entonces
+  // la consigna se perdía (por ejemplo al cambiar de escena).
+  const SILENCIO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  const voz = new Audio(); voz.preload = 'auto';
+  let desbloqueada = false;
+  function desbloquear() {
+    if (desbloqueada) return; desbloqueada = true;
+    if (voz.src) return; // ya está diciendo algo pedido en este mismo toque
+    voz.src = SILENCIO;
+    voz.play().then(() => { if (voz.src === SILENCIO) voz.pause(); }).catch(() => { desbloqueada = false; });
+  }
+  addEventListener('pointerdown', desbloquear, true); addEventListener('touchend', desbloquear, true);
   function callar() {
-    if (vozActual) { try { vozActual.pause(); } catch (e) {} vozActual = null; }
+    turno++;
+    try { voz.pause(); } catch (e) {}
     try { speechSynthesis.cancel(); } catch (e) {}
   }
+  function sintetizar(texto, rate, volumen, fin) {
+    if (!('speechSynthesis' in window)) return fin();
+    const u = new SpeechSynthesisUtterance(texto); u.lang = esVoz?.lang || 'es-AR'; if (esVoz) u.voice = esVoz;
+    u.rate = rate; u.pitch = 1.1; u.volume = volumen; u.onend = u.onerror = fin;
+    speechSynthesis.speak(u); setTimeout(fin, 600 + String(texto).length * 110);
+  }
   // Dice `texto`. Devuelve una promesa que se cumple cuando termina (o si no se pudo).
+  // Si el audio grabado no arranca, la dice la voz del sistema (mejor eso que silencio).
   function decir(texto, { rate = 0.85, volumen = 0.95 } = {}) {
     callar();
+    const mio = turno;
     return new Promise(res => {
       let listo = false; const fin = () => { if (!listo) { listo = true; res(); } };
       const f = (window.VOZ || {})[clave(texto)];
-      if (f) {
-        const a = new Audio(raiz + 'voz/' + f); vozActual = a; a.volume = volumen;
-        a.onended = a.onerror = fin; a.play().catch(fin); setTimeout(fin, 8000); return;
-      }
-      if (!('speechSynthesis' in window)) return fin();
-      const u = new SpeechSynthesisUtterance(texto); u.lang = esVoz?.lang || 'es-AR'; if (esVoz) u.voice = esVoz;
-      u.rate = rate; u.pitch = 1.1; u.volume = volumen; u.onend = u.onerror = fin;
-      speechSynthesis.speak(u); setTimeout(fin, 600 + String(texto).length * 110);
+      if (!f) return sintetizar(texto, rate, volumen, fin);
+      voz.onended = () => { if (turno === mio) fin(); };
+      voz.onerror = () => { if (turno === mio) sintetizar(texto, rate, volumen, fin); };
+      voz.src = raiz + 'voz/' + f; voz.volume = volumen; voz.currentTime = 0;
+      voz.play().catch(() => { if (turno === mio) sintetizar(texto, rate, volumen, fin); });
+      setTimeout(fin, 8000);
     });
   }
 

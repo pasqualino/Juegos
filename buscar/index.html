@@ -141,22 +141,26 @@ const WORDS=[
  {k:'descanso',say:'¡Muy bien! ¿Descansamos?',img:'sol'}];
 const recs={};
 Comun.voces('buscar',WORDS).then(r=>Object.assign(recs,r));
-let esVoice=null;
-function pickVoice(){const v=speechSynthesis.getVoices();
- esVoice=v.find(x=>/es[-_]AR/i.test(x.lang))||v.find(x=>/es[-_](419|UY|US|MX|CL|CO)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-let current=null;
-function callar(){if(current){try{current.pause()}catch(e){}current=null}
- if(Comun.callar)Comun.callar();else try{speechSynthesis.cancel()}catch(e){}}
+// Lo grabado por la familia sale primero; si no hay, Comun.decir (voz de la app). Devuelve una promesa al terminar.
+let current=null,hablando=null;
+function callar(){if(current){try{current.pause()}catch(e){}current=null}hablando=null;Comun.callar()}
 function speak(key){
  callar();
- if(recs[key]){current=new Audio(recs[key]);current.play().catch(()=>{});return}
  const txt=WORDS.find(w=>w.k===key)?.say||key;
- if(Comun.decir){Comun.decir(txt);return}
- if(!('speechSynthesis' in window))return;
- const u=new SpeechSynthesisUtterance(txt);u.lang=esVoice?.lang||'es-AR';if(esVoice)u.voice=esVoice;
- u.rate=.85;u.pitch=1.1;u.volume=.9;speechSynthesis.speak(u);
+ let p;
+ if(recs[key])p=new Promise(res=>{const a=current=new Audio(recs[key]);a.onended=a.onerror=res;
+  a.play().catch(()=>{current=null;Comun.decir(txt).then(res)});setTimeout(res,8000)});
+ else p=Comun.decir(txt);
+ const yo={key,t0:performance.now()};hablando=yo;
+ return p.then(()=>{if(hablando===yo)hablando=null;return performance.now()-yo.t0});
 }
+// La pregunta no se corta con toques: mientras suena, tocar otra cosa solo la mueve (sin voz).
+// Si no llegó a sonar (dura casi nada), se intenta una vez más.
+function decirPregunta(){
+ if(!obj)return;const o=obj;
+ speak('q_'+o.k).then(ms=>{if(ms<300&&obj===o&&!paused&&!ocupado)later(()=>{if(obj===o&&!hablando)speak('q_'+o.k)},900)});
+}
+const diciendoPregunta=()=>hablando&&hablando.key.startsWith('q_');
 
 // ---- sonidos suaves ----
 let ac;
@@ -187,7 +191,7 @@ function fit(){
 // ---- juego ----
 let E=null,eKey=null,objs=[],orden=[],obj=null,paused=true,idleT=0,pistas=0,ocupado=false,timers=[];
 const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
-const clearTimers=()=>{timers.forEach(clearTimeout);timers=[]};
+const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];repetir=0};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const activas=()=>{const a=Object.keys(ESCENAS).filter(k=>opt.escenas[k]);return a.length?a:['cuarto']};
 const caja=(x,y,s,k)=>({x0:x-s/2,y0:y-s*PIE[k],x1:x+s/2,y1:y+s*(1-PIE[k])});
@@ -244,7 +248,7 @@ function preguntar(){
  if(paused)return;
  obj=orden.shift()||null;
  if(!obj){terminar();return}
- pistas=0;idleT=performance.now();speak('q_'+obj.k);
+ pistas=0;idleT=performance.now();decirPregunta();
 }
 function encontrado(o){
  ocupado=true;clearTimers();obj=null;
@@ -263,21 +267,25 @@ function terminar(){
 
 // ---- tocar ----
 // Se toca la cosa más cercana al dedo (con un margen generoso). Si toca otra cosa, se mueve un poquito y la voz
-// le dice qué es (nunca hay error); después vuelve a preguntar.
+// le dice qué es (nunca hay error), salvo que la pregunta esté sonando: esa no se corta.
+// Después de nombrar, la pregunta vuelve a sonar sola (aunque siga tocando cosas, no se posterga para siempre).
 let repetir=0;
 $('view').addEventListener('pointerdown',e=>{
  if(paused||!E||$('start'))return;e.preventDefault();
- idleT=performance.now();
  const r=$('scene').getBoundingClientRect(),x=(e.clientX-r.left)/K-OX,y=(e.clientY-r.top)/K-OY;
  const pad=o=>Math.max(o.s*.12,28/K);
  const tocados=objs.filter(o=>{const c=o.c,p=pad(o);return x>c.x0-p&&x<c.x1+p&&y>c.y0-p&&y<c.y1+p});
  if(!tocados.length)return;
+ idleT=performance.now();
  if(ocupado||!obj){plop();Calma.contento(tocados[0].el.querySelector('img'),{grados:3});return}
- if(tocados.includes(obj)){encontrado(obj);return}
+ if(tocados.includes(obj)){clearTimeout(repetir);repetir=0;encontrado(obj);return}
  const d=o=>Math.hypot(x-o.x,y-(o.y-o.s*PIE[o.k]/2));
  const t=tocados.sort((a,b)=>d(a)-d(b))[0];
- plop();Calma.contento(t.el.querySelector('img'),{grados:3});speak('n_'+t.k);
- clearTimeout(repetir);repetir=later(()=>{if(obj&&!ocupado&&!paused)speak('q_'+obj.k)},2600);
+ plop();Calma.contento(t.el.querySelector('img'),{grados:3});
+ if(diciendoPregunta())return;
+ const o=obj;
+ speak('n_'+t.k);
+ if(!repetir)repetir=later(()=>{repetir=0;if(obj===o&&!ocupado&&!paused){idleT=performance.now();decirPregunta()}},2400);
 });
 
 // ---- botón de lugar: muestra la escena que sigue; dejar el dedo 0,7 s (se llena un anillo) la cambia ----
@@ -298,13 +306,14 @@ function endHold(e){if(!placeHold||(e&&e.pointerId!==placeHold.id))return;cancel
 for(const ev of['pointerup','pointercancel'])addEventListener(ev,endHold);
 $('places').addEventListener('pointerleave',endHold);
 
-// ---- pistas: si tarda, se repite la pregunta y después la cosa se mueve un poquito ----
+// ---- si tarda: la pregunta se repite siempre a los 7 s; con "Pistas" además la cosa se mueve y después brilla ----
 setInterval(()=>{
- if(paused||ocupado||!obj||!opt.pistas)return;
+ if(paused||ocupado||!obj||hablando)return;
  const t=performance.now()-idleT;
- if(pistas===0&&t>7000){pistas=1;speak('q_'+obj.k)}
- else if(pistas===1&&t>14000){pistas=2;speak('q_'+obj.k);Calma.contento(obj.el.querySelector('img'),{grados:5,dur:900})}
- else if(pistas===2&&t>21000){pistas=3;obj.el.classList.add('pista');Calma.contento(obj.el.querySelector('img'),{grados:5,dur:900});speak('q_'+obj.k)}
+ if(pistas===0&&t>7000){pistas=1;decirPregunta()}
+ else if(!opt.pistas)return;
+ else if(pistas===1&&t>14000){pistas=2;decirPregunta();Calma.contento(obj.el.querySelector('img'),{grados:5,dur:900})}
+ else if(pistas===2&&t>21000){pistas=3;obj.el.classList.add('pista');Calma.contento(obj.el.querySelector('img'),{grados:5,dur:900});decirPregunta()}
 },500);
 
 // Al girar la pantalla: si todo sigue a la vista, queda como está (y sigue la misma pregunta); si no, se arma de nuevo.
@@ -335,7 +344,7 @@ $('back').addEventListener('click',()=>{Comun.empezar();$('menu').classList.remo
  if($('start'))return;paused=false;const a=activas();escena(a.includes(eKey)?eKey:a[0],true)});
 Comun.esquina({juego:'buscar',ajustes:openMenu,pausar:()=>{paused=true;clearTimers();callar()},
  seguir:()=>{if($('rest').classList.contains('on')){$('back').click();return}
-  if($('start')||$('menu').classList.contains('on'))return;paused=false;ocupado=false;if(obj){idleT=performance.now();speak('q_'+obj.k)}else preguntar()}});
+  if($('start')||$('menu').classList.contains('on'))return;paused=false;ocupado=false;if(obj){idleT=performance.now();decirPregunta()}else preguntar()}});
 Comun.icono($('go'),'buscar','16%');Calma.respirar($('go'));
 fit();
 document.addEventListener('gesturestart',e=>e.preventDefault());
